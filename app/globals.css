@@ -371,3 +371,64 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* Slow and steady wall: full-width masonry that breaks out of the column. */
+.wall-page {
+  display: flex;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: 0 var(--space-md);
+}
+
+.wall-crumb {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.wall-grid {
+  column-count: 2;
+  column-gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall-item {
+  margin: 0 0 var(--space-sm);
+  break-inside: avoid;
+}
+
+.wall-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-paper-2);
+}
+
+.wall-blurb {
+  max-width: var(--container-page);
+  margin: var(--space-xl) auto 0;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.wall-blurb p {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 700px) {
+  .wall-grid {
+    column-count: 3;
+  }
+}
+
+@media (min-width: 1100px) {
+  .wall-grid {
+    column-count: 4;
+  }
+}
