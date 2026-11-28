@@ -372,14 +372,14 @@ button:focus-visible {
   }
 }
 
-/* Slow and steady wall: full-width masonry that breaks out of the column. */
+/* Slow and steady wall: a centered, narrow masonry like jackfriks.com/keep-going. */
 .wall-page {
   display: flex;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
-  padding: 0 var(--space-md);
 }
 
 .wall-crumb {
@@ -391,27 +391,41 @@ button:focus-visible {
 
 .wall-grid {
   column-count: 2;
-  column-gap: var(--space-sm);
+  column-gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .wall-item {
-  margin: 0 0 var(--space-sm);
+  margin: 0 0 10px;
   break-inside: avoid;
 }
 
-.wall-item img {
+.wall-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-paper-2);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.wall-open img {
   display: block;
   width: 100%;
   height: auto;
-  background: var(--color-paper-2);
+}
+
+.wall-open:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .wall-blurb {
-  max-width: var(--container-page);
-  margin: var(--space-xl) auto 0;
+  margin: var(--space-xl) 0 0;
   font-size: 14px;
   line-height: 21px;
 }
@@ -421,14 +435,75 @@ button:focus-visible {
   color: var(--color-ink-2);
 }
 
-@media (min-width: 700px) {
+.wall-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 56px;
+  background: rgb(0 0 0 / 0.9);
+  cursor: zoom-out;
+}
+
+.wall-lightbox img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  background: #fff;
+  cursor: default;
+}
+
+.wall-lightbox-close,
+.wall-lightbox-nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wall-lightbox-close:hover,
+.wall-lightbox-nav:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.wall-lightbox-close {
+  top: 12px;
+  right: 12px;
+}
+
+.wall-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.wall-lightbox-prev {
+  left: 6px;
+}
+
+.wall-lightbox-next {
+  right: 6px;
+}
+
+@media (min-width: 560px) {
   .wall-grid {
     column-count: 3;
   }
 }
 
-@media (min-width: 1100px) {
-  .wall-grid {
-    column-count: 4;
+@media (max-width: 559px) {
+  .wall-lightbox {
+    padding: 56px 8px;
   }
 }
