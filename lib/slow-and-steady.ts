@@ -124,5 +124,83 @@ export const wallImages = [
     "width": 900,
     "height": 814,
     "alt": "Thomas Sowell: the beauty of doing nothing"
+  },
+  {
+    "src": "/assets/slow-and-steady/22.webp",
+    "width": 900,
+    "height": 900,
+    "alt": "Rocket launch: keep climbing"
+  },
+  {
+    "src": "/assets/slow-and-steady/23.webp",
+    "width": 851,
+    "height": 643,
+    "alt": "Richard Feynman: fall in love with some activity, and do it"
+  },
+  {
+    "src": "/assets/slow-and-steady/24.webp",
+    "width": 900,
+    "height": 663,
+    "alt": "kache: you're 2 steps ahead, I'm 4 steps behind"
+  },
+  {
+    "src": "/assets/slow-and-steady/25.webp",
+    "width": 900,
+    "height": 506,
+    "alt": "Ging Freecss: enjoy the little detours"
+  },
+  {
+    "src": "/assets/slow-and-steady/26.webp",
+    "width": 616,
+    "height": 986,
+    "alt": "zachpogrob: you can just do things"
+  },
+  {
+    "src": "/assets/slow-and-steady/27.webp",
+    "width": 900,
+    "height": 754,
+    "alt": "As you start to walk on the way, the way appears"
+  },
+  {
+    "src": "/assets/slow-and-steady/28.webp",
+    "width": 735,
+    "height": 804,
+    "alt": "Dreamers vs doers: the big wave"
+  },
+  {
+    "src": "/assets/slow-and-steady/29.webp",
+    "width": 900,
+    "height": 900,
+    "alt": "I will do it tired, scared, with shaky hands"
+  },
+  {
+    "src": "/assets/slow-and-steady/30.webp",
+    "width": 900,
+    "height": 1200,
+    "alt": "If you were 30 failures away from your goal"
+  },
+  {
+    "src": "/assets/slow-and-steady/31.webp",
+    "width": 900,
+    "height": 674,
+    "alt": "Bell curve meme: just make more money"
+  },
+  {
+    "src": "/assets/slow-and-steady/32.webp",
+    "width": 736,
+    "height": 455,
+    "alt": "The more playful you are, the easier it is"
+  },
+  {
+    "src": "/assets/slow-and-steady/33.webp",
+    "width": 900,
+    "height": 1125,
+    "alt": "A winner is just a loser who tried again"
+  },
+  {
+    "src": "/assets/slow-and-steady/34.webp",
+    "width": 900,
+    "height": 648,
+    "alt": "Bell curve meme: I should take more risks"
   }
 ] as const;
