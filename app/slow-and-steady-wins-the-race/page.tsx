@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { WallGallery } from "@/components/wall-gallery";
 import { wallImages } from "@/lib/slow-and-steady";
 
 export const metadata: Metadata = {
@@ -12,20 +12,7 @@ export default function SlowAndSteadyPage() {
   return (
     <div className="wall-page">
       <p className="wall-crumb">slajuwomi/slow-and-steady-wins-the-race</p>
-      <ul className="wall-grid">
-        {wallImages.map((image, index) => (
-          <li key={image.src} className="wall-item">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw"
-              priority={index < 4}
-            />
-          </li>
-        ))}
-      </ul>
+      <WallGallery images={wallImages} />
       <section className="wall-blurb">
         <h1 className="page-title">Slow and steady wins the race</h1>
         <p>
