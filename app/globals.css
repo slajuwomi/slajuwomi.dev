@@ -372,11 +372,11 @@ button:focus-visible {
   }
 }
 
-/* Slow and steady wall: a centered, narrow masonry like jackfriks.com/keep-going. */
+/* Slow and steady wall: the grid breaks out of the 720px site column so the
+   images read at a useful size; the crumb and blurb stay in the column. */
 .wall-page {
   display: flex;
   width: 100%;
-  max-width: 680px;
   margin: 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
@@ -390,15 +390,17 @@ button:focus-visible {
 }
 
 .wall-grid {
+  --wall-width: min(1120px, calc(100vw - 40px));
+  width: var(--wall-width);
   column-count: 2;
-  column-gap: 10px;
-  margin: 0;
+  column-gap: 12px;
+  margin: 0 0 0 calc(50% - var(--wall-width) / 2);
   padding: 0;
   list-style: none;
 }
 
 .wall-item {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   break-inside: avoid;
 }
 

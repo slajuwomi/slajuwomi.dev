@@ -72,7 +72,7 @@ export function WallGallery({ images }: { images: readonly WallImage[] }) {
                 alt={image.alt}
                 width={image.width}
                 height={image.height}
-                sizes="(min-width: 760px) 220px, 50vw"
+                sizes="(min-width: 1160px) 365px, (min-width: 560px) 33vw, 50vw"
                 priority={index < 3}
               />
             </button>
