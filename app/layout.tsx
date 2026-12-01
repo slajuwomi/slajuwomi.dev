@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Lora } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { FerrofluidBackground } from "@/components/ferrofluid-background";
+import { ThemeLab } from "@/components/theme-lab";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -50,6 +51,7 @@ export default function RootLayout({
             <SiteChrome>{children}</SiteChrome>
           </div>
         </main>
+        {process.env.NODE_ENV === "development" ? <ThemeLab /> : null}
       </body>
     </html>
   );

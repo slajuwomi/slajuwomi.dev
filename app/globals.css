@@ -526,3 +526,117 @@ button:focus-visible {
     padding: 56px 8px;
   }
 }
+
+/* Dev-only color lab (components/theme-lab.tsx). */
+.theme-lab,
+.theme-lab-tab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 200;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: #f4f1ee;
+  background: rgb(20 19 23 / 94%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.theme-lab-tab {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.theme-lab {
+  display: flex;
+  width: 272px;
+  max-width: calc(100vw - 32px);
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.theme-lab button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.theme-lab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.theme-lab-head button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+
+.theme-lab-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.theme-lab-presets button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 5%);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.theme-lab-presets button[aria-pressed="true"] {
+  border-color: rgb(255 255 255 / 45%);
+}
+
+.theme-lab-swatch {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 999px;
+}
+
+.theme-lab-field {
+  display: grid;
+  grid-template-columns: 1fr 36px 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-lab-field input {
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.theme-lab-field code {
+  color: #aaa4ac;
+  font-size: 12px;
+}
+
+.theme-lab-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.theme-lab-actions button {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 5%);
+}
