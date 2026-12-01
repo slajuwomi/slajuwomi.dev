@@ -1,8 +1,8 @@
 /* Hallmark · macrostructure: Night Ledger · tone: editorial
  * theme: custom (vibe: "ferrofluid under studio light")
- * axes: dark / serif / chrome + magnet red
+ * axes: dark / serif / chrome + sky blue
  * Colors are pulled from the Ferrofluid background: near-black fluid,
- * white key lights, red fill light.
+ * white key lights, blue fill light.
  */
 
 :root {
@@ -11,10 +11,10 @@
   --color-ink: #f4f1ee;
   --color-ink-2: #d6d2d3;
   --color-muted: #aaa4ac;
-  --color-accent: #e5534b;
-  --color-accent-hover: #ff8a80;
+  --color-accent: #7cb8ff;
+  --color-accent-hover: #b3d6ff;
   --color-accent-ink: #0f0e11;
-  --color-focus: #e5534b;
+  --color-focus: #7cb8ff;
 
   --font-display: var(--font-lora), Georgia, "Times New Roman", serif;
   --font-body: var(--font-lora), Georgia, "Times New Roman", serif;

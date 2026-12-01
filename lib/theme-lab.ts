@@ -13,8 +13,8 @@ export type LabColors = {
 };
 
 export const SITE_COLORS: LabColors = {
-  accent: "#e5534b",
-  glow: "#c42323",
+  accent: "#7cb8ff",
+  glow: "#2463d6",
   shine: "#ffffff",
 };
 

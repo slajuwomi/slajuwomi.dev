@@ -9,7 +9,11 @@ import {
 } from "@/lib/theme-lab";
 
 const PRESETS: { name: string; colors: LabColors }[] = [
-  { name: "Red (live)", colors: SITE_COLORS },
+  { name: "Sky (live)", colors: SITE_COLORS },
+  {
+    name: "Red (old)",
+    colors: { accent: "#e5534b", glow: "#c42323", shine: "#ffffff" },
+  },
   {
     name: "Rose gold",
     colors: { accent: "#e8b4ab", glow: "#d4968d", shine: "#ffffff" },
@@ -29,10 +33,6 @@ const PRESETS: { name: string; colors: LabColors }[] = [
   {
     name: "Teal",
     colors: { accent: "#5fd4cf", glow: "#0f8f8a", shine: "#ffffff" },
-  },
-  {
-    name: "Sky",
-    colors: { accent: "#7cb8ff", glow: "#2463d6", shine: "#ffffff" },
   },
   {
     name: "Violet",

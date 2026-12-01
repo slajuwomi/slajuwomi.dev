@@ -10,10 +10,10 @@ Canonical Paper page: [Night Ledger system](https://app.paper.design/file/01M0G2
 - Genre · editorial (serif, document-led)
 - Macrostructure · Night Ledger
 - Theme · custom (vibe: "ferrofluid under studio light")
-- Axes · dark / serif / chrome + magnet red
+- Axes · dark / serif / chrome + sky blue
 
 Colors come from the Ferrofluid background: near-black fluid, white key
-lights, red fill light. The earlier gruvbox mono theme lives on branch
+lights, blue fill light. The earlier gruvbox mono theme lives on branch
 `preserve/wheat-field-background`.
 
 Chosen over the Archival Dossier, Letter, and Sepia File prototypes.
@@ -32,10 +32,10 @@ This file wins when they disagree.
   --color-ink:        #ece8e4;
   --color-ink-2:      #c9c4c6;
   --color-muted:      #9a949c;
-  --color-accent:     #e5534b;
-  --color-accent-hover: #ff8a80;
+  --color-accent:     #7cb8ff;
+  --color-accent-hover: #b3d6ff;
   --color-accent-ink: #0f0e11;
-  --color-focus:      #e5534b;
+  --color-focus:      #7cb8ff;
 
   --font-display: var(--font-lora), Georgia, serif;
   --font-body:    var(--font-lora), Georgia, serif;
