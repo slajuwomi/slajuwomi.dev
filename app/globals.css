@@ -392,49 +392,16 @@ button:focus-visible {
 .wall-grid {
   --wall-width: min(1120px, calc(100vw - 40px));
   width: var(--wall-width);
+  column-count: 2;
+  column-gap: 12px;
   margin: 0 0 0 calc(50% - var(--wall-width) / 2);
-  container-type: inline-size;
-}
-
-/* Positions come from lib/wall-layout.ts as column-width and gap
-   multiples, so text-heavy images can span two columns. */
-.wall-layout {
-  --gap: 12px;
-  --cols: 2;
-  --cw: calc((100cqw - var(--gap)) / 2);
-  --ha: var(--ha2);
-  --hk: var(--hk2);
-  position: relative;
-  height: calc(var(--ha) * var(--cw) + var(--hk) * var(--gap));
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .wall-item {
-  --c: var(--c2);
-  --s: var(--s2);
-  --ta: var(--ta2);
-  --tk: var(--tk2);
-  position: absolute;
-  top: calc(var(--ta) * var(--cw) + var(--tk) * var(--gap));
-  left: calc(var(--c) * (var(--cw) + var(--gap)));
-  width: calc(var(--s) * var(--cw) + (var(--s) - 1) * var(--gap));
-}
-
-@media (min-width: 560px) {
-  .wall-layout {
-    --cw: calc((100cqw - 2 * var(--gap)) / 3);
-    --ha: var(--ha3);
-    --hk: var(--hk3);
-  }
-
-  .wall-item {
-    --c: var(--c3);
-    --s: var(--s3);
-    --ta: var(--ta3);
-    --tk: var(--tk3);
-  }
+  margin: 0 0 12px;
+  break-inside: avoid;
 }
 
 .wall-open {
@@ -520,6 +487,11 @@ button:focus-visible {
   right: 6px;
 }
 
+@media (min-width: 560px) {
+  .wall-grid {
+    column-count: 3;
+  }
+}
 
 @media (max-width: 559px) {
   .wall-lightbox {

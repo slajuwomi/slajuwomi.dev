@@ -6,8 +6,16 @@ export const wallImages = [
     "full": "/assets/slow-and-steady/01.webp",
     "fullWidth": 1158,
     "fullHeight": 1304,
-    "alt": "Ship an app to get the call",
-    "wide": true
+    "alt": "Ship an app to get the call"
+  },
+  {
+    "src": "/assets/slow-and-steady/02-thumb.webp",
+    "width": 700,
+    "height": 1167,
+    "full": "/assets/slow-and-steady/02.webp",
+    "fullWidth": 1230,
+    "fullHeight": 2050,
+    "alt": "The art school girlfriend who kept going"
   },
   {
     "src": "/assets/slow-and-steady/03-thumb.webp",
@@ -19,6 +27,24 @@ export const wallImages = [
     "alt": "Naval: do the long-term version of everything"
   },
   {
+    "src": "/assets/slow-and-steady/04-thumb.webp",
+    "width": 700,
+    "height": 598,
+    "full": "/assets/slow-and-steady/04.webp",
+    "fullWidth": 724,
+    "fullHeight": 618,
+    "alt": "Naval: Choosing to Be Yourself"
+  },
+  {
+    "src": "/assets/slow-and-steady/07-thumb.webp",
+    "width": 700,
+    "height": 449,
+    "full": "/assets/slow-and-steady/07.webp",
+    "fullWidth": 1560,
+    "fullHeight": 1000,
+    "alt": "Mindset trick of ultra successful people"
+  },
+  {
     "src": "/assets/slow-and-steady/11-thumb.webp",
     "width": 700,
     "height": 305,
@@ -26,6 +52,15 @@ export const wallImages = [
     "fullWidth": 1230,
     "fullHeight": 536,
     "alt": "An idiot in motion beats a genius at rest"
+  },
+  {
+    "src": "/assets/slow-and-steady/13-thumb.webp",
+    "width": 700,
+    "height": 516,
+    "full": "/assets/slow-and-steady/13.webp",
+    "fullWidth": 1520,
+    "fullHeight": 1120,
+    "alt": "Matt Gray: hard work is more important than smart work"
   },
   {
     "src": "/assets/slow-and-steady/16-thumb.webp",
@@ -37,16 +72,6 @@ export const wallImages = [
     "alt": "If I stop, I'll never be good"
   },
   {
-    "src": "/assets/slow-and-steady/02-thumb.webp",
-    "width": 700,
-    "height": 1167,
-    "full": "/assets/slow-and-steady/02.webp",
-    "fullWidth": 1230,
-    "fullHeight": 2050,
-    "alt": "The art school girlfriend who kept going",
-    "wide": true
-  },
-  {
     "src": "/assets/slow-and-steady/17-thumb.webp",
     "width": 700,
     "height": 677,
@@ -54,6 +79,15 @@ export const wallImages = [
     "fullWidth": 1179,
     "fullHeight": 1140,
     "alt": "Burdened by the past, frozen by the future"
+  },
+  {
+    "src": "/assets/slow-and-steady/18-thumb.webp",
+    "width": 700,
+    "height": 1092,
+    "full": "/assets/slow-and-steady/18.webp",
+    "fullWidth": 1000,
+    "fullHeight": 1560,
+    "alt": "Shaan Puri: the big lie about competition"
   },
   {
     "src": "/assets/slow-and-steady/19-thumb.webp",
@@ -65,6 +99,15 @@ export const wallImages = [
     "alt": "Alex Becker: you must be cringe"
   },
   {
+    "src": "/assets/slow-and-steady/20-thumb.webp",
+    "width": 700,
+    "height": 246,
+    "full": "/assets/slow-and-steady/20.webp",
+    "fullWidth": 2400,
+    "fullHeight": 843,
+    "alt": "Be the kind of person who does things"
+  },
+  {
     "src": "/assets/slow-and-steady/21-thumb.webp",
     "width": 700,
     "height": 633,
@@ -72,16 +115,6 @@ export const wallImages = [
     "fullWidth": 1088,
     "fullHeight": 984,
     "alt": "Thomas Sowell: the beauty of doing nothing"
-  },
-  {
-    "src": "/assets/slow-and-steady/04-thumb.webp",
-    "width": 700,
-    "height": 598,
-    "full": "/assets/slow-and-steady/04.webp",
-    "fullWidth": 724,
-    "fullHeight": 618,
-    "alt": "Naval: Choosing to Be Yourself",
-    "wide": true
   },
   {
     "src": "/assets/slow-and-steady/22-thumb.webp",
@@ -111,16 +144,6 @@ export const wallImages = [
     "alt": "kache: you're 2 steps ahead, I'm 4 steps behind"
   },
   {
-    "src": "/assets/slow-and-steady/07-thumb.webp",
-    "width": 700,
-    "height": 449,
-    "full": "/assets/slow-and-steady/07.webp",
-    "fullWidth": 1560,
-    "fullHeight": 1000,
-    "alt": "Mindset trick of ultra successful people",
-    "wide": true
-  },
-  {
     "src": "/assets/slow-and-steady/25-thumb.webp",
     "width": 700,
     "height": 393,
@@ -146,16 +169,6 @@ export const wallImages = [
     "fullWidth": 959,
     "fullHeight": 803,
     "alt": "As you start to walk on the way, the way appears"
-  },
-  {
-    "src": "/assets/slow-and-steady/13-thumb.webp",
-    "width": 700,
-    "height": 516,
-    "full": "/assets/slow-and-steady/13.webp",
-    "fullWidth": 1520,
-    "fullHeight": 1120,
-    "alt": "Matt Gray: hard work is more important than smart work",
-    "wide": true
   },
   {
     "src": "/assets/slow-and-steady/28-thumb.webp",
@@ -185,16 +198,6 @@ export const wallImages = [
     "alt": "If you were 30 failures away from your goal"
   },
   {
-    "src": "/assets/slow-and-steady/18-thumb.webp",
-    "width": 700,
-    "height": 1092,
-    "full": "/assets/slow-and-steady/18.webp",
-    "fullWidth": 1000,
-    "fullHeight": 1560,
-    "alt": "Shaan Puri: the big lie about competition",
-    "wide": true
-  },
-  {
     "src": "/assets/slow-and-steady/31-thumb.webp",
     "width": 700,
     "height": 524,
@@ -220,16 +223,6 @@ export const wallImages = [
     "fullWidth": 1280,
     "fullHeight": 1600,
     "alt": "A winner is just a loser who tried again"
-  },
-  {
-    "src": "/assets/slow-and-steady/20-thumb.webp",
-    "width": 700,
-    "height": 246,
-    "full": "/assets/slow-and-steady/20.webp",
-    "fullWidth": 2400,
-    "fullHeight": 843,
-    "alt": "Be the kind of person who does things",
-    "wide": true
   },
   {
     "src": "/assets/slow-and-steady/34-thumb.webp",
