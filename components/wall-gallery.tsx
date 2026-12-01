@@ -2,7 +2,15 @@
 
 import Image from "next/image";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { layoutWall } from "@/lib/wall-layout";
 
 type WallImage = {
   src: string;
@@ -12,7 +20,14 @@ type WallImage = {
   fullWidth: number;
   fullHeight: number;
   alt: string;
+  /** Text-heavy images span two columns so they read without opening. */
+  wide?: boolean;
 };
+
+// Gap over a typical column width, per column count. Only used to pick
+// the shorter column; the page positions everything with exact calc().
+const GAP_RATIO_2 = 12 / 175;
+const GAP_RATIO_3 = 12 / 365;
 
 export function WallGallery({ images }: { images: readonly WallImage[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -53,32 +68,80 @@ export function WallGallery({ images }: { images: readonly WallImage[] }) {
 
   const current = open === null ? null : images[open];
 
+  const layout = useMemo(() => {
+    const shapes = images.map((image) => ({
+      ratio: image.height / image.width,
+      wide: Boolean(image.wide),
+    }));
+    return {
+      two: layoutWall(shapes, 2, GAP_RATIO_2),
+      three: layoutWall(shapes, 3, GAP_RATIO_3),
+    };
+  }, [images]);
+
   return (
     <>
-      <ul className="wall-grid">
-        {images.map((image, index) => (
-          <li key={image.src} className="wall-item">
-            <button
-              type="button"
-              className="wall-open"
-              aria-label={`Open: ${image.alt}`}
-              onClick={(event) => {
-                lastFocus.current = event.currentTarget;
-                setOpen(index);
-              }}
-            >
-              <Image
-                src={image.src}
-                alt={image.alt}
-                width={image.width}
-                height={image.height}
-                sizes="(min-width: 1160px) 365px, (min-width: 560px) 33vw, 50vw"
-                priority={index < 3}
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="wall-grid">
+        <ul
+          className="wall-layout"
+          style={
+            {
+              "--ha2": layout.two.height.a,
+              "--hk2": layout.two.height.k,
+              "--ha3": layout.three.height.a,
+              "--hk3": layout.three.height.k,
+            } as CSSProperties
+          }
+        >
+          {images.map((image, index) => {
+            const two = layout.two.items[index];
+            const three = layout.three.items[index];
+            return (
+              <li
+                key={image.src}
+                className="wall-item"
+                style={
+                  {
+                    "--c2": two.col,
+                    "--s2": two.span,
+                    "--ta2": two.top.a,
+                    "--tk2": two.top.k,
+                    "--c3": three.col,
+                    "--s3": three.span,
+                    "--ta3": three.top.a,
+                    "--tk3": three.top.k,
+                  } as CSSProperties
+                }
+              >
+                <button
+                  type="button"
+                  className="wall-open"
+                  aria-label={`Open: ${image.alt}`}
+                  onClick={(event) => {
+                    lastFocus.current = event.currentTarget;
+                    setOpen(index);
+                  }}
+                >
+                  {/* Wide images load from the full file: the 700px thumb
+                  is too soft for small text at two columns. */}
+                  <Image
+                    src={image.wide ? image.full : image.src}
+                    alt={image.alt}
+                    width={image.wide ? image.fullWidth : image.width}
+                    height={image.wide ? image.fullHeight : image.height}
+                    sizes={
+                      image.wide
+                        ? "(min-width: 1160px) 742px, (min-width: 560px) 66vw, 100vw"
+                        : "(min-width: 1160px) 365px, (min-width: 560px) 33vw, 50vw"
+                    }
+                    priority={index < 3}
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {current
         ? createPortal(
             <div
