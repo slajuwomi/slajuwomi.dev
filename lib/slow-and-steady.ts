@@ -36,24 +36,6 @@ export const wallImages = [
     "alt": "Naval: Choosing to Be Yourself"
   },
   {
-    "src": "/assets/slow-and-steady/05-thumb.webp",
-    "width": 700,
-    "height": 570,
-    "full": "/assets/slow-and-steady/05.webp",
-    "fullWidth": 1240,
-    "fullHeight": 1010,
-    "alt": "Don't react to the event in front of you"
-  },
-  {
-    "src": "/assets/slow-and-steady/06-thumb.webp",
-    "width": 700,
-    "height": 898,
-    "full": "/assets/slow-and-steady/06.webp",
-    "fullWidth": 1200,
-    "fullHeight": 1540,
-    "alt": "What separates the normies from the elites"
-  },
-  {
     "src": "/assets/slow-and-steady/07-thumb.webp",
     "width": 700,
     "height": 449,
@@ -61,33 +43,6 @@ export const wallImages = [
     "fullWidth": 1560,
     "fullHeight": 1000,
     "alt": "Mindset trick of ultra successful people"
-  },
-  {
-    "src": "/assets/slow-and-steady/08-thumb.webp",
-    "width": 700,
-    "height": 490,
-    "full": "/assets/slow-and-steady/08.webp",
-    "fullWidth": 1600,
-    "fullHeight": 1120,
-    "alt": "The greatest unconventional life hack: just ask"
-  },
-  {
-    "src": "/assets/slow-and-steady/09-thumb.webp",
-    "width": 700,
-    "height": 415,
-    "full": "/assets/slow-and-steady/09.webp",
-    "fullWidth": 1306,
-    "fullHeight": 774,
-    "alt": "Munger: acquiring wisdom is a moral duty"
-  },
-  {
-    "src": "/assets/slow-and-steady/10-thumb.webp",
-    "width": 700,
-    "height": 411,
-    "full": "/assets/slow-and-steady/10.webp",
-    "fullWidth": 1374,
-    "fullHeight": 806,
-    "alt": "Munger: use setbacks to become a bigger and better person"
   },
   {
     "src": "/assets/slow-and-steady/11-thumb.webp",
@@ -99,15 +54,6 @@ export const wallImages = [
     "alt": "An idiot in motion beats a genius at rest"
   },
   {
-    "src": "/assets/slow-and-steady/12-thumb.webp",
-    "width": 700,
-    "height": 854,
-    "full": "/assets/slow-and-steady/12.webp",
-    "fullWidth": 1254,
-    "fullHeight": 1530,
-    "alt": "Copy the idea, then change the niche"
-  },
-  {
     "src": "/assets/slow-and-steady/13-thumb.webp",
     "width": 700,
     "height": 516,
@@ -115,24 +61,6 @@ export const wallImages = [
     "fullWidth": 1520,
     "fullHeight": 1120,
     "alt": "Matt Gray: hard work is more important than smart work"
-  },
-  {
-    "src": "/assets/slow-and-steady/14-thumb.webp",
-    "width": 700,
-    "height": 735,
-    "full": "/assets/slow-and-steady/14.webp",
-    "fullWidth": 1436,
-    "fullHeight": 1508,
-    "alt": "@jackfriks: advice for the next 10 years, no explanations"
-  },
-  {
-    "src": "/assets/slow-and-steady/15-thumb.webp",
-    "width": 700,
-    "height": 1013,
-    "full": "/assets/slow-and-steady/15.webp",
-    "fullWidth": 1512,
-    "fullHeight": 2188,
-    "alt": "@jackfriks: advice for the next 10 years, no explanations"
   },
   {
     "src": "/assets/slow-and-steady/16-thumb.webp",

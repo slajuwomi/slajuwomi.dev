@@ -12,16 +12,8 @@ export default function SlowAndSteadyPage() {
   return (
     <div className="wall-page">
       <p className="wall-crumb">slajuwomi/slow-and-steady-wins-the-race</p>
+      <h1 className="sr-only">Slow and steady wins the race</h1>
       <WallGallery images={wallImages} />
-      <section className="wall-blurb">
-        <h1 className="page-title">Slow and steady wins the race</h1>
-        <p>
-          Most people never start, and most of the rest quit after a few
-          failed attempts. These are the tweets, quotes and comics I keep
-          close for the days I want to stop. Keep going, one small step at a
-          time.
-        </p>
-      </section>
     </div>
   );
 }

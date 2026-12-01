@@ -426,17 +426,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.wall-blurb {
-  margin: var(--space-xl) 0 0;
-  font-size: 14px;
-  line-height: 21px;
-}
-
-.wall-blurb p {
-  margin: var(--space-xs) 0 0;
-  color: var(--color-ink-2);
-}
-
 .wall-lightbox {
   position: fixed;
   inset: 0;
