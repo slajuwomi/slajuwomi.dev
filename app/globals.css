@@ -240,6 +240,14 @@ button:focus-visible {
   line-height: var(--leading-tight);
 }
 
+/* Project titles are links, so they carry the same underline as the
+   fact links above them. */
+a.item-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .writing-item a .item-title {
   text-decoration: underline;
   text-decoration-thickness: 1px;
