@@ -8,9 +8,9 @@
 :root {
   --color-paper: #0f0e11;
   --color-paper-2: #1b191e;
-  --color-ink: #ece8e4;
-  --color-ink-2: #c9c4c6;
-  --color-muted: #9a949c;
+  --color-ink: #f4f1ee;
+  --color-ink-2: #d6d2d3;
+  --color-muted: #aaa4ac;
   --color-accent: #e5534b;
   --color-accent-hover: #ff8a80;
   --color-accent-ink: #0f0e11;
@@ -20,18 +20,18 @@
   --font-body: var(--font-lora), Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  --text-xs: 13px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 23px;
-  --text-2xl: 25px;
-  --text-body: 15px;
+  --text-xs: 15px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-lg: 19px;
+  --text-xl: 26px;
+  --text-2xl: 28px;
+  --text-body: 18px;
 
-  --leading-small: 18px;
-  --leading-tight: 21px;
-  --leading-body: 24px;
-  --leading-title: 29px;
+  --leading-small: 22px;
+  --leading-tight: 27px;
+  --leading-body: 30px;
+  --leading-title: 34px;
 
   --space-2xs: 4px;
   --space-xs: 8px;
