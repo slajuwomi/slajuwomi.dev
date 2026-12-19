@@ -14,13 +14,14 @@ await Bun.write(
 <style>
 body{margin:0;font:15px system-ui;color:#302317}
 canvas{display:block}
-header,button{position:fixed;left:4vw}
+header,nav{position:fixed;left:4vw}
 header{top:5vh;pointer-events:none}
 strong{display:block;text-transform:uppercase;letter-spacing:.24em;margin-bottom:7px}
-button{bottom:5vh;font:inherit;color:inherit;border:1px solid;border-radius:3px;padding:9px 15px;background:#ffeece99;cursor:pointer}
+nav{bottom:5vh;display:flex;gap:10px}
+button{font:inherit;color:inherit;border:1px solid;border-radius:3px;padding:9px 15px;background:#ffeece99;cursor:pointer}
 </style>
 <header><strong>Bellwether</strong>Drag to orbit · Scroll to zoom</header>
-<button>Loading…</button>
+<nav><button id="play">Loading…</button><button id="focus">Telescope</button></nav>
 <script id="model" type="application/octet-stream">${data}</script>
 <script>${await bundle.outputs[0].text()}</script></html>`,
 );

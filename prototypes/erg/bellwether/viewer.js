@@ -42,7 +42,13 @@ const floor = new T.Mesh(
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
-const button = document.querySelector("button");
+const button = document.querySelector("#play");
+const focusButton = document.querySelector("#focus");
+let closeup = location.hash === "#optics";
+focusButton.onclick = () => {
+  closeup = !closeup;
+  resize();
+};
 let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mixer,
   last = 0;
@@ -58,9 +64,17 @@ function frame(now) {
 }
 function resize() {
   camera.aspect = innerWidth / innerHeight;
+  focusButton.textContent = closeup ? "Full walker" : "Telescope";
+  controls.target.set(0, closeup ? 7.85 : 4.9, 0);
+  if (closeup) camera.position.set(-5, 3, 9);
+  else camera.position.set(-14, 5.1, 25);
   camera.position
-    .set(-14, 10, 25)
-    .multiplyScalar(Math.max(1, 0.99 / camera.aspect));
+    .multiplyScalar(Math.max(1, (closeup ? 0.78 : 0.99) / camera.aspect))
+    .add(controls.target);
+  controls.maxDistance = Math.max(
+    53,
+    camera.position.distanceTo(controls.target),
+  );
   camera.updateProjectionMatrix();
   scene.fog.near = Math.max(39, camera.position.length() + 10);
   scene.fog.far = scene.fog.near + 51;
@@ -73,7 +87,7 @@ controls.addEventListener("change", draw);
 window.onresize = resize;
 resize();
 function label() {
-  button.textContent = paused ? "Play stride" : "Pause stride";
+  button.textContent = paused ? "Play" : "Pause";
 }
 button.onclick = () => {
   paused = !paused;
