@@ -212,7 +212,12 @@ function showPage() {
 }
 showPage();
 history.scrollRestoration = 'manual';
+// A native fragment jump creates a fresh entry. Mark it so Back and Forward
+// work even between two articles at the same depth.
+let entry = history.state?.entry ?? 0;
+history.replaceState({entry}, '');
 let transitioning = false;
+let reverse = false;
 async function changePage() {
   if (transitioning) return;
   transitioning = true;
@@ -223,7 +228,7 @@ async function changePage() {
     heading.focus({preventScroll:true});
   };
   try {
-    if (window.sandstorm) await window.sandstorm(change);
+    if (window.sandstorm) await window.sandstorm(change, reverse);
     else change();
   } finally {
     transitioning = false;
@@ -232,7 +237,17 @@ async function changePage() {
     if (target.hidden) changePage();
   }
 }
-window.addEventListener('hashchange', changePage);
+window.addEventListener('hashchange', () => {
+  const saved = history.state?.entry;
+  const depth = id => id === 'home' ? 0 : id === 'blog' ? 1 : 2;
+  const current = pages.find(page => !page.hidden);
+  reverse = saved === undefined
+    ? depth(location.hash.slice(1) || 'home') < depth(current.id)
+    : saved < entry;
+  entry = saved ?? entry+1;
+  history.replaceState({entry}, '');
+  changePage();
+});
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 for (const link of document.querySelectorAll('a')) {

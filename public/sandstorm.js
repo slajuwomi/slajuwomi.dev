@@ -1,9 +1,14 @@
 // A travelling noise field shapes both the leading wall and the thinning wake.
 (() => {
-  function makeStorm() {
+  const gust = new Audio(new URL('storm.mp3', document.currentScript.src).href);
+  gust.volume = .55;
+
+  function makeStorm(reverse) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;pointer-events:none';
+    // Turn the entire field, including airborne grains and the trailing wake.
+    if (reverse) canvas.style.transform = 'rotate(180deg)';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const scale = Math.min(devicePixelRatio, 1500 / Math.max(innerWidth, innerHeight));
@@ -43,27 +48,41 @@
     noise.forEach((value,i) => tile.data.set(value>0 ? [255,232,172,value*110] : [68,29,7,-value*110],4*i));
     grain.putImageData(tile,0,0);
     const pattern = ctx.createPattern(dust,'repeat');
+    const grains = Array.from({length: Math.ceil(w*h/470)}, () => ({
+      x: Math.random(), y: Math.random(), speed: .38+Math.random()*.85,
+      phase: Math.random()*Math.PI*2, size: .4+Math.random()**3*1.6,
+    }));
+    const phase = Math.random()*Math.PI*2;
     document.body.append(canvas);
     const clamp = x => Math.max(0, Math.min(1,x));
     return {
       canvas,
       paint(progress, time) {
-        const travel = 1-Math.exp(-time*.6);
+        const travel = 1-Math.exp(-time*.88);
+        const surge = Math.sin(time*7+phase);
+        const turbulence = Math.sin(progress*Math.PI);
+        const density = clamp(Math.min(progress,1-progress)*16);
+        const cover = clamp(1-Math.abs(progress-.5)*15);
         const shift = Math.floor(fw*travel*.92)%fw + stride*(Math.floor(fh*travel*.82)%fh);
         const drift = Math.floor(fw*travel*.5)%fw + stride*(Math.floor(fh*travel*.4)%fh);
-        const front = progress*2.6-.3;
+        const front = progress*2.6-.3 + .035*surge*turbulence;
         let i = 0;
         for (let y=0; y<fh; y++) {
+          const ridge = Math.sin(y/fh*14+time*6+phase);
+          const curl = Math.sin(y/fh*26-time*9+phase);
           for (let x=0; x<fw; x++) {
             const k = y*stride+x;
-            const cloud = clouds[k+shift], haze = clouds[k+drift];
-            const depth = front - 1 + .5*(x/fw+y/fh) + .17*cloud + .08*haze;
+            const haze = clouds[k+drift];
+            const bend = Math.round(fw*(.028*ridge+.013*curl+.09*haze)*turbulence);
+            const cloud = clouds[Math.max(0,Math.min(clouds.length-1,k+shift+bend))];
+            const depth = front - 1 + .5*(x/fw+y/fh) + .27*cloud + .14*haze + .046*ridge;
             const edge = Math.min(depth,1.6-depth);
-            const alpha = progress === .5 ? 1 : clamp(.5 + edge*5);
-            const light = 33*cloud + 28*haze + 30*Math.exp(-Math.abs(edge)*12) - 18*y/fh;
-            frame.data[i++] = 205+light;
-            frame.data[i++] = 142+light;
-            frame.data[i++] = 84+light*.86;
+            const alpha = density*Math.max(cover,clamp(.5 + edge*5));
+            const billow = cloud*(53+13*surge)+haze*39;
+            const light = billow + 38*Math.exp(-Math.abs(edge)*14) - 22*y/fh;
+            frame.data[i++] = 204+light;
+            frame.data[i++] = 137+light+8*surge;
+            frame.data[i++] = 77+light*.84+9*surge;
             frame.data[i++] = 255*alpha*alpha*(3-2*alpha);
           }
         }
@@ -76,17 +95,34 @@
         ctx.fillStyle = pattern;
         ctx.fillRect(0,0,w+256,h+256);
         ctx.restore();
+
+        // Flecks race ahead of the wall, then scatter into small crosswinds.
+        ctx.save();
+        for (const g of grains) {
+          const swirl = Math.sin(time*9+g.phase);
+          const x = (g.x - time*g.speed + .028*swirl + 12)%1;
+          const y = (g.y - time*g.speed*.78 - .043*swirl + 12)%1;
+          const depth = front-1+.5*(x+y);
+          const edge = Math.min(depth,1.6-depth);
+          if (edge < -.21) continue;
+          ctx.globalAlpha = density*clamp((edge+.21)*7)*(.28+.2*swirl);
+          ctx.fillStyle = g.phase < 3 ? '#ffe7ad' : '#55260c';
+          ctx.fillRect(x*w,y*h,g.size*1.6,g.size);
+        }
+        ctx.restore();
       }
     };
   }
 
   let busy = false;
-  window.sandstorm = async function transition(change) {
+  window.sandstorm = async function transition(change, reverse = false) {
     if (busy) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
-    const storm = makeStorm();
+    const storm = makeStorm(reverse);
     if (!storm) return change();
     busy = true;
+    gust.currentTime = 0;
+    gust.play().catch(() => {});
     let frame, swapped = false;
     const start = performance.now();
     try {
