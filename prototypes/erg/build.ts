@@ -6,6 +6,9 @@ if (!bundle.success) throw new AggregateError(bundle.logs);
 const font = Buffer.from(
   await Bun.file("../desert/syncopate.woff2").arrayBuffer(),
 ).toString("base64");
+const model = Buffer.from(
+  await Bun.file("bellwether/bellwether.glb").arrayBuffer(),
+).toString("base64");
 const html = (await Bun.file("template.html").text()).replace(
   "FONT_DATA",
   font,
@@ -13,5 +16,9 @@ const html = (await Bun.file("template.html").text()).replace(
 const script = await bundle.outputs[0].text();
 await Bun.write(
   "dist/index.html",
-  html.replace("</script>", () => script + "</script>"),
+  html.replace(
+    "<script></script>",
+    () =>
+      `<script id="bellwether" type="application/octet-stream">${model}</script><script>${script}</script>`,
+  ),
 );

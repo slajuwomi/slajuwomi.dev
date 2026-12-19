@@ -1,6 +1,7 @@
+import { caravan, ridge } from "./caravan.js";
 import * as T from "three";
 const canvas = document.querySelector("canvas");
-const buttons = [...document.querySelectorAll("button")];
+const buttons = [...document.querySelectorAll("footer button")];
 const pause = buttons.pop();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let paused = reduced.matches;
@@ -18,6 +19,7 @@ const { sin, cos, PI } = Math;
 const modes = ["caravan", "slipface", "relay"];
 let mode = Math.max(0, modes.indexOf(location.hash.slice(1)));
 let scene,
+  sun,
   walker,
   sky,
   dust,
@@ -25,11 +27,12 @@ let scene,
   time = 0,
   yaw = 0;
 const palettes = [
-  ["#f2c697", "#ffdec0", "#cf8550", "#fff2c1"],
+  ["#d6a27c", "#ffdbaf", "#bc7847", "#fff2c1"],
   ["#a87c68", "#ffdba8", "#e1a36b", "#fff5d7"],
   ["#101729", "#916476", "#687799", "#fff3d8"],
 ];
 function height(x, z) {
+  if (mode === 0) return ridge(x, z);
   const phase =
     0.22 * x +
     0.31 * z +
@@ -60,7 +63,7 @@ function terrain(color) {
         "#include <color_fragment>",
         `
  #include <color_fragment>
- float wind=dune.z*24.+dune.x*5.+2.*sin(dune.x*1.5+dune.z*.6);
+ float wind=dune.z*24.+dune.x*4.90873852+2.*sin(dune.x*1.47262156+dune.z*.6);
  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
  diffuseColor.rgb*=.97+.06*grain+.06*sin(wind)*(1.-smoothstep(.5,3.,fwidth(wind)));
  `,
@@ -82,10 +85,11 @@ function atmosphere(top, horizon, disc) {
         haze: { value: new T.Color(horizon) },
         sun: { value: new T.Color(disc) },
         night: { value: mode === 2 },
+        blendSky: { value: false },
         axis: { value: new V() },
       },
       vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 dir;uniform vec3 topColor,haze,sun,axis;uniform bool night;
+      fragmentShader: `varying vec3 dir;uniform vec3 topColor,haze,sun,axis;uniform bool night,blendSky;
  void main(){
  vec3 d=normalize(dir);
  float s=distance(d,normalize(axis));
@@ -98,6 +102,7 @@ function atmosphere(top, horizon, disc) {
  float star=fract(sin(dot(floor(uv),vec2(17.13,79.73)))*43758.);
  c+=step(.997,star)*smoothstep(.1,.38,d.y)*.4*(1.-smoothstep(.05,.45,length(fract(uv)-.5)));
  }
+ if(blendSky)c=mix(c,vec3(.888,.565,.309),smoothstep(.31,.383,d.y));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
@@ -115,73 +120,6 @@ function part(parent, geo, mat, x, y, z) {
 }
 const metal = (color) =>
   new T.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0.25 });
-function machine() {
-  const body = new T.Group();
-  scene.add(body);
-  const black = metal("#372c27"),
-    brass = metal("#a2754a"),
-    ivory = metal("#d8b894");
-  const box = (w, h, d, m, x, y, z) =>
-    part(body, new T.BoxGeometry(w, h, d), m, x, y, z);
-  box(4.3, 0.55, 2.1, black, 0, 0, 0);
-  box(3.3, 0.65, 1.85, brass, -0.25, 0.54, 0);
-  part(
-    body,
-    new T.SphereGeometry(1.05, 24, 12, 0, PI * 2, 0, PI / 2),
-    ivory,
-    -0.67,
-    0.84,
-    0,
-  );
-  box(1.65, 0.2, 1.92, black, -0.98, 0.62, 0);
-  for (let i = 0; i < 6; i++)
-    box(0.11, 0.87, 2, black, 0.44 + i * 0.24, 0.68, 0);
-  box(0.045, 2.4, 0.045, black, 0.55, 1.95, 0);
-  box(0.04, 1.4, 0.04, black, 1.1, 1.5, 0);
-  const legs = [];
-  for (const sign of [-1, 1])
-    for (let i = -1; i <= 1; i++) {
-      const rod = (r, m) =>
-        part(scene, new T.CylinderGeometry(r, r * 0.72, 1, 8), m, 0, 0, 0);
-      legs.push({
-        i,
-        sign,
-        upper: rod(0.17, brass),
-        lower: rod(0.115, black),
-        joint: part(scene, new T.SphereGeometry(0.21, 10, 8), black, 0, 0, 0),
-        foot: part(scene, new T.BoxGeometry(0.56, 0.18, 0.35), black, 0, 0, 0),
-      });
-    }
-  const up = new V(0, 1, 0);
-  function segment(mesh, a, b) {
-    const v = b.clone().sub(a);
-    mesh.position.lerpVectors(a, b, 0.5);
-    mesh.scale.y = v.length();
-    mesh.quaternion.setFromUnitVectors(up, v.normalize());
-  }
-  return (t, center) => {
-    const x = center + 4 * cos(t * 0.23 + PI / 2),
-      z = 0;
-    body.position.set(x, height(x, z) + 3.25 + 0.06 * sin(t * 5), z);
-    for (const { sign, i, upper, lower, joint, foot } of legs) {
-      const phase = t * 2.7 + (sign < 0 ? PI : 0) + i * PI;
-      const hip = body.position.clone().add(new V(i * 1.55, 0, sign * 0.87));
-      const a = x + i * 2.1 - 0.34 * sin(phase) * cos(t * 0.23),
-        b = sign * 1.75;
-      foot.position.set(
-        a,
-        height(a, b) + 0.09 + 0.48 * Math.max(0, cos(phase)),
-        b,
-      );
-      const knee = joint.position.lerpVectors(hip, foot.position, 0.45);
-      knee.x += i * 0.48 - 0.38;
-      knee.y += 0.65;
-      knee.z += sign * 0.68;
-      segment(upper, hip, knee);
-      segment(lower, knee, foot.position);
-    }
-  };
-}
 function relay() {
   const iron = metal("#242433"),
     silver = metal("#918d99");
@@ -240,9 +178,22 @@ function sand() {
       vertexShader: `uniform float clock;varying float fade;
  void main(){
  vec3 p=position;
+ ${
+   mode === 0
+     ? `
+ p.x=mod(p.x+clock*(1.5+p.y)-cameraPosition.x+32.,64.)-32.+cameraPosition.x;
+ float a=p.x*6.283185307/64.;
+ float path=.94*sin(a+.09*p.z)+.29*sin(2.*a-.16*p.z)-.013*p.z*p.z;
+ float phase=2.*a+.34*p.z+1.64*sin(a-.135*p.z)+.48*sin(3.*a+.14*p.z);
+ float hills=2.35*(1.14-sqrt(.042+1.94*(1.+cos(phase))))+.72*sin(.23*p.z+a);
+ p.y+=mix(path,hills,smoothstep(4.9,20.,abs(p.z)));
+ `
+     : `
  p.x=mod(p.x+clock*(1.5+p.y)+40.,80.)-40.;
  float phase=.22*p.x+.31*p.z+1.48*sin(.15*p.x-.11*p.z+${mode}.0)+.37*sin(.29*p.x+.13*p.z);
  p.y+=${mode === 1 ? 3.3 : 1.65}*(1.1-sqrt(.055+1.9*(1.+cos(phase))))+.65*sin(.24*p.z+.08*p.x);
+ `
+ }
  vec4 mv=modelViewMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*mv;gl_PointSize=clamp(48./max(1.,-mv.z),1.,4.);
  fade=.38*smoothstep(0.,5.,-mv.z)*(1.-smoothstep(15.,42.,-mv.z));
@@ -257,16 +208,18 @@ function sand() {
   scene.add(dust);
 }
 function draw() {
-  const center = compact ? 0 : Math.min(12, camera.aspect * 5.8);
   const axis = sky.material.uniforms.axis.value;
   const drift = yaw + 0.055 * sin(time * 0.23);
   let target, radius, y;
   if (mode === 0) {
-    target = new V(0, compact ? 2 : 4.8, 0);
-    radius = compact ? 21 : 25;
-    y = 5.2;
-    axis.set(compact ? -0.24 : 0.29, compact ? 0.145 : 0.21, -1);
-    walker(time, center);
+    target = walker.draw(time, sun);
+    radius = compact
+      ? Math.max(24, 18 / camera.aspect)
+      : Math.max(25, 31 / camera.aspect);
+    y = target.y + 5.4;
+    target.y += compact ? 4.9 : 5.35;
+    sky.material.uniforms.blendSky.value = compact;
+    axis.set(compact ? 0.225 : 0.21, compact ? 0.217 : 0.19, -1);
   } else if (mode === 1) {
     const z = 11 * sin(time * 0.12);
     target = new V(3, -1, z);
@@ -279,32 +232,43 @@ function draw() {
     y = 4;
     axis.set(compact ? -0.235 : -0.32, 0.21, -1);
   }
-  const angle = drift + (mode === 1 ? -0.54 + 0.16 * sin(time * 0.15) : 0);
+  const angle =
+    drift +
+    (mode === 0 ? -0.46 : 0) +
+    (mode === 1 ? -0.54 + 0.16 * sin(time * 0.15) : 0);
   camera.position.set(
     target.x + radius * sin(angle),
     y,
     target.z + radius * cos(angle),
   );
   camera.lookAt(target);
+  walker?.updateDust(time, camera);
   sky.position.copy(camera.position);
   dust.material.uniforms.clock.value = time;
   renderer.render(scene, camera);
 }
 function resize() {
-  compact = matchMedia("(max-width:900px),(max-height:620px)").matches;
+  compact =
+    document.body.classList.contains("expanded") ||
+    matchMedia("(max-width:900px),(max-height:620px)").matches;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   renderer.setPixelRatio(
     Math.min(devicePixelRatio, 1.6, Math.sqrt(1900000 / (w * h))),
   );
   renderer.setSize(w, h, false);
+  camera.clearViewOffset();
   camera.aspect = w / h;
+  if (mode === 0 && !compact) camera.setViewOffset(w, h, -w * 0.225, 0, w, h);
   camera.updateProjectionMatrix();
   draw();
 }
 function select(i) {
   if (scene) {
+    walker?.dispose();
+    walker = null;
     scene.traverse((o) => {
+      if (o.isInstancedMesh) o.dispose();
       o.geometry?.dispose();
       o.material?.dispose();
       o.shadow?.dispose();
@@ -316,10 +280,10 @@ function select(i) {
   buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
   scene = new T.Scene();
   const [top, haze, color, disc] = palettes[i];
-  scene.fog = new T.FogExp2(haze, [0.022, 0.016, 0.012][i]);
+  scene.fog = new T.FogExp2(haze, [0.013, 0.016, 0.012][i]);
   atmosphere(top, haze, disc);
   terrain(color);
-  const sun = new T.DirectionalLight(
+  sun = new T.DirectionalLight(
     i === 2 ? 0xd7e8ff : 0xffe0b5,
     i === 2 ? 2.1 : 3.9,
   );
@@ -346,7 +310,17 @@ function select(i) {
       i === 2 ? 0.75 : i === 1 ? 0.47 : 1.02,
     ),
   );
-  if (i === 0) walker = machine();
+  if (i === 0) {
+    scene.add(sun.target);
+    Object.assign(sun.shadow.camera, {
+      left: -14,
+      right: 14,
+      top: 14,
+      bottom: -14,
+    });
+    sun.shadow.normalBias = 0.023;
+    walker = caravan(scene, renderer, draw);
+  }
   if (i === 2) relay();
   sand();
   resize();
@@ -404,6 +378,17 @@ canvas.onkeydown = (e) => {
     draw();
   }
 };
+const focus = document.querySelector("#focus");
+function toggleView() {
+  const expanded = document.body.classList.toggle("expanded");
+  focus.textContent = expanded ? "Show site" : "Scene only";
+  resize();
+}
+focus.onclick = toggleView;
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.body.classList.contains("expanded"))
+    toggleView();
+});
 select(mode);
 resume();
 new ResizeObserver(resize).observe(canvas);
