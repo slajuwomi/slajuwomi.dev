@@ -93,7 +93,7 @@ const studies = [
 ];
 
 
-// Keep 02 as a fixed reference. All five use the same clock and wind cue.
+// Keep 02 as a fixed reference. All variations use the same clock and wind cue.
 const haboobs = [
   studies[1],
   ['High wall', [47,24,18,251,196,125], (x,y,u,v,t,f,out)=>{
@@ -134,6 +134,21 @@ const haboobs = [
     const sun=exp(-5*((x-.62)**2+(y-.68)**2));
     out(d,.5+.57*rise+.28*roll+.36*halo+.38*sun-.23*y,.24);
   }],
+  ['Sunwind', [58,29,17,255,224,162], (x,y,u,v,t,f,out)=>{
+    // A low crosswind peels strands off the same rolling bank that shades the sun.
+    const bank=cloud(u*4-t*2,v*5+t*.6);
+    const roll=cloud(u*10-t*7+bank*2,v*11+bank);
+    const lane=y-.22*x+.09*bank+.032*sin(x*8-t*7);
+    const sweep=cloud(x*4-t*8,lane*15-t*2);
+    const strands=noise(x*12-t*19,lane*74+3*sweep);
+    const shear=(.18*sweep+.046*strands)*(1-.55*y);
+    const d=f-u+.22*bank+.095*roll+shear;
+    const rim=exp(-abs(d)*12);
+    const sun=exp(-5*((x-.62)**2+(y-.68)**2));
+    const light=.46+.46*bank+.29*roll+.21*sweep+.08*strands-.16*y;
+    const transmission=clamp(.55+.45*bank+.3*sweep+.5*rim);
+    out(d,light+.26*rim+.55*sun*transmission,.12+.07*sun);
+  }],
 ];
 const focused=location.hash==='#haboob';
 const choices=focused?haboobs:studies;
@@ -142,7 +157,8 @@ const captions=[
   'A towering bank with a dark, dense core.',
   'Low gusts tear sideways across the dunes.',
   'A fine veil races ahead of a second wave.',
-  'Light filters through thinner patches of dust.'
+  'Light filters through thinner patches of dust.',
+  'Crosswinds pull sunlit threads from a rolling wall of sand.'
 ];
 
 function renderer(canvas,width,height,preview) {
@@ -225,14 +241,15 @@ const el=id=>document.getElementById(id);
 const stage=el('stage'), grid=el('grid'), screens=document.querySelectorAll('iframe');
 const sound=new Audio('../../public/storm.mp3');
 sound.volume=.55;
-const number=id=>focused ? '02'+(' ABCD'[id].trim()) : String(id+1).padStart(2,'0');
+const number=id=>focused ? '02'+(' ABCDE'[id].trim()) : String(id+1).padStart(2,'0');
 if(focused){
+  grid.classList.add('haboobs');
   document.title='Haboob · Observatory';
   el('collection').textContent='Haboob';
   el('switch').textContent='← All ten studies';
   el('switch').href='storms.html';
-  el('all').textContent='▶  Compare all five';
-  el('keys').textContent='1–5  Select  ·  Space  Replay  ·  R  Reverse';
+  el('all').textContent='▶  Compare all six';
+  el('keys').textContent='1–6  Select  ·  Space  Replay  ·  R  Reverse';
 }
 // A collection change also resets the current canvas and keyboard shortcuts.
 window.addEventListener('hashchange',()=>location.reload());
@@ -326,7 +343,7 @@ el('back').onclick=()=>play(current,!direction);
 window.addEventListener('keydown',event=>{
   if(event.metaKey||event.ctrlKey||event.altKey||event.repeat)return;
   const key=event.key.toLowerCase();
-  if((focused?/^[1-5]$/:/^[0-9]$/).test(key)) play((Number(key)+9)%10);
+  if((focused?/^[1-6]$/:/^[0-9]$/).test(key)) play((Number(key)+9)%10);
   else if(stage.hidden) return;
   else if(key==='escape') closeGalleryPreview();
   else if(key==='arrowright') play(current+1);

@@ -20,12 +20,12 @@ test("Sandstorm gallery has ten numbered choices", async () => {
 });
 
 // Catches: losing the original Haboob reference or changing variation order.
-test("Haboob comparison starts with study 02 followed by four variations", async () => {
+test("Haboob comparison starts with study 02 followed by five variations", async () => {
   const source = await Bun.file(import.meta.dir + "/studies.js").text();
   const collection = source.split("const haboobs = [")[1].split("];")[0];
   const output = [...collection.matchAll(/^  (?:studies\[(\d+)\]|\['([^']+)')/gm)]
     .map(([, index, title]) => title ?? "Original " + (Number(index) + 1))
     .join(" → ");
   console.log(output);
-  expect(output).toBe("Original 2 → High wall → Crosswind → Double front → Sunbreak");
+  expect(output).toBe("Original 2 → High wall → Crosswind → Double front → Sunbreak → Sunwind");
 });
