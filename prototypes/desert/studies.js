@@ -92,6 +92,59 @@ const studies = [
   }],
 ];
 
+
+// Keep 02 as a fixed reference. All five use the same clock and wind cue.
+const haboobs = [
+  studies[1],
+  ['High wall', [47,24,18,251,196,125], (x,y,u,v,t,f,out)=>{
+    // Large rounded lobes rise independently along the leading edge.
+    const bank=cloud(v*3.5+t*.38,u*2-t*1.7);
+    const cap=cloud(v*9+bank*1.6,u*5-t*4);
+    const grit=noise(v*46+cap*3,u*31-t*24);
+    const d=f-(.32*x+.68*y)+.29*bank+.085*cap+.021*grit;
+    const light=.35+.49*bank+.24*cap+.12*grit+.42*exp(-abs(d)*22);
+    out(d,light,.078);
+  }],
+  ['Crosswind', [68,34,17,255,221,155], (x,y,u,v,t,f,out)=>{
+    // Low plumes stretch out into thin, wind-sheared fingers.
+    const drift=cloud(x*2-t*2,y*4-t*3);
+    const lane=y-.22*x+.11*drift+.035*sin(x*8-t*7);
+    const sweep=cloud(x*4-t*8,lane*15-t*2);
+    const strands=noise(x*12-t*19,lane*74+3*sweep);
+    const d=f-.62*x-.38*y+.16*drift+.29*sweep+.075*strands;
+    out(d,.5+.36*drift+.49*sweep+.19*strands+.22*exp(-abs(d)*13)-.16*y,.135);
+  }],
+  ['Double front', [48,22,15,251,185,116], (x,y,u,v,t,f,out)=>{
+    // A translucent outrider breaks away from the dense, darker second wall.
+    const veil=cloud(u*6-t*6,v*9+t);
+    const bank=cloud(u*4-t*2,v*5-t+veil*.75);
+    const dust=noise(u*31-t*18,v*39+bank*6);
+    const lead=f-u+.13+.2*veil+.04*dust;
+    const core=f-u-.105+.24*bank+.055*veil;
+    const a=clamp(.5+lead/.13), b=clamp(.5+core/.1);
+    const rim=.24*exp(-abs(core)*30)+.14*exp(-abs(lead)*24);
+    out(.34*a+.66*b-.5,.36+.42*bank+.21*veil+.12*dust+rim+.33*(a-b),1);
+  }],
+  ['Sunbreak', [108,51,24,255,237,183], (x,y,u,v,t,f,out)=>{
+    // The sun shines through thin pockets, then disappears in the thick dust.
+    const rise=cloud(u*3-t*2,v*3+t*.65);
+    const roll=cloud(u*8-t*6+rise,v*10+rise*2);
+    const d=f-u+.25*rise+.15*roll;
+    const halo=exp(-abs(d)*9);
+    const sun=exp(-5*((x-.62)**2+(y-.68)**2));
+    out(d,.5+.57*rise+.28*roll+.36*halo+.38*sun-.23*y,.24);
+  }],
+];
+const focused=location.hash==='#haboob';
+const choices=focused?haboobs:studies;
+const captions=[
+  'The original rolling dust wall.',
+  'A towering bank with a dark, dense core.',
+  'Low gusts tear sideways across the dunes.',
+  'A fine veil races ahead of a second wave.',
+  'Light filters through thinner patches of dust.'
+];
+
 function renderer(canvas,width,height,preview) {
   const ctx=canvas.getContext('2d');
   const ratio=min(devicePixelRatio,(preview?390:1580)/max(width,height));
@@ -110,7 +163,8 @@ function renderer(canvas,width,height,preview) {
     x:Math.random(),y:Math.random(),speed:.3+Math.random(),z:Math.random()
   }));
   return (id,t,reverse=false)=>{
-    const [,palette,paint]=studies[id];
+    const [,palette,paint]=choices[id];
+    const style=focused ? 1 : id;
     const entering=t<.5;
     const f=(entering?t:t-.5)*3.68-.42;
     const cover=clamp(1-abs(t-.5)*22);
@@ -134,29 +188,29 @@ function renderer(canvas,width,height,preview) {
     ctx.clearRect(0,0,w,h);
     ctx.save();
     if(reverse) ctx.setTransform(-1,0,0,-1,w,h);
-    ctx.imageSmoothingEnabled=id!==4;
+    ctx.imageSmoothingEnabled=style!==4;
     ctx.drawImage(field,0,0,w,h);
     ctx.save();
     ctx.globalCompositeOperation='source-atop';
-    ctx.globalAlpha=id===9?.32:.85;
+    ctx.globalAlpha=style===9?.32:.85;
     ctx.translate(-(w*t*.8)%256,-(h*t*.8)%256);
     ctx.fillStyle=texture;
     ctx.fillRect(0,0,w+256,h+256);
     ctx.restore();
-    const count=id===4?motes.length:Math.ceil(motes.length*(id===2?.33:.1));
+    const count=style===4?motes.length:Math.ceil(motes.length*(style===2?.33:.1));
     for(let i=0;i<count;i++){
       const g=motes[i], travel=t*g.speed;
       const x=(g.x+travel)%1, y=(g.y+travel*.94+.025*sin(t*8+g.z*41)+1)%1;
-      const dist=f-(id===6?sqrt(x*x+y*y)/Math.SQRT2:(x+y)/2);
-      const falloff=clamp(1-abs(dist)/(id===4?.48:.23));
+      const dist=f-(style===6?sqrt(x*x+y*y)/Math.SQRT2:(x+y)/2);
+      const falloff=clamp(1-abs(dist)/(style===4?.48:.23));
       if(!falloff) continue;
       ctx.globalAlpha=fade*(.2+.8*g.z)*falloff;
       ctx.fillStyle=g.z>.5?'#fff0b5':'#7c3712';
       const size=(preview?.45:1)*(.6+g.z**3*2.7);
       const px=(1-x)*w,py=(1-y)*h;
       ctx.fillRect(px,py,size,size);
-      if(id===2 || (id===4 && g.z>.85)){
-        const len=id===2?14:4;
+      if(style===2 || (style===4 && g.z>.85)){
+        const len=style===2?14:4;
         for(let s=1;s<len;s++){
           ctx.globalAlpha*=.84;
           ctx.fillRect(px+s*size,py+s*size*h/w,size,size*.65);
@@ -171,7 +225,17 @@ const el=id=>document.getElementById(id);
 const stage=el('stage'), grid=el('grid'), screens=document.querySelectorAll('iframe');
 const sound=new Audio('../../public/storm.mp3');
 sound.volume=.55;
-const number=id=>String(id+1).padStart(2,'0');
+const number=id=>focused ? '02'+(' ABCD'[id].trim()) : String(id+1).padStart(2,'0');
+if(focused){
+  document.title='Haboob · Observatory';
+  el('collection').textContent='Haboob';
+  el('switch').textContent='← All ten studies';
+  el('switch').href='storms.html';
+  el('all').textContent='▶  Compare all five';
+  el('keys').textContent='1–5  Select  ·  Space  Replay  ·  R  Reverse';
+}
+// A collection change also resets the current canvas and keyboard shortcuts.
+window.addEventListener('hashchange',()=>location.reload());
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current=0, playing=false, animation, timer, hover, trigger, direction=false;
 const duration=1450;
@@ -194,9 +258,9 @@ function play(id,reverse=false,auto=false){
   }
   cancelAnimationFrame(animation);
   tour(auto);
-  current=(id+studies.length)%studies.length;
+  current=(id+choices.length)%choices.length;
   direction=reverse;
-  el('name').textContent=number(current)+' · '+studies[current][0];
+  el('name').textContent=number(current)+' · '+choices[current][0];
   showBlog(reverse);
   const render=renderer(el('veil'),innerWidth,innerHeight,false);
   sound.currentTime=0;
@@ -209,7 +273,7 @@ function play(id,reverse=false,auto=false){
     render(current,t,reverse);
     if(t<1) animation=requestAnimationFrame(tick);
     else if(playing){
-      if(current===9) tour(false);
+      if(current===choices.length-1) tour(false);
       else timer=setTimeout(()=>play(current+1,false,true),1000);
     }
   }
@@ -225,9 +289,14 @@ function closeGalleryPreview(){
   trigger?.focus({preventScroll:true});
 }
 
-studies.forEach(([name],id)=>{
+choices.forEach(([name],id)=>{
   const button=document.createElement('button');
   button.innerHTML='<canvas></canvas><small>'+number(id)+'</small><strong>'+name+'</strong>';
+  if(focused){
+    const caption=document.createElement('p');
+    caption.textContent=captions[id];
+    button.append(caption);
+  }
   grid.append(button);
   const render=renderer(button.querySelector('canvas'),340,220,true);
   const still=()=>render(id,.266);
@@ -257,7 +326,7 @@ el('back').onclick=()=>play(current,!direction);
 window.addEventListener('keydown',event=>{
   if(event.metaKey||event.ctrlKey||event.altKey||event.repeat)return;
   const key=event.key.toLowerCase();
-  if(/^[0-9]$/.test(key)) play((Number(key)+9)%10);
+  if((focused?/^[1-5]$/:/^[0-9]$/).test(key)) play((Number(key)+9)%10);
   else if(stage.hidden) return;
   else if(key==='escape') closeGalleryPreview();
   else if(key==='arrowright') play(current+1);
