@@ -12,3 +12,16 @@ test("Observatory exposes three list links and five footer links", async () => {
   console.log(output);
   expect(output).toBe("• Cowboy Cards | • Books4Sale | • Drake Lyrics Generator\nGitHub | LinkedIn | Email | Twitter | Blog");
 });
+
+// Catches: shortened project copy returning or the employer losing its website link.
+test("Observatory uses the live project descriptions inline and links the employer", async () => {
+  const html = await Bun.file(import.meta.dir + "/observatory.html").text();
+  const employer = html.match(/<p>.*?<a href="([^"]+)">([^<]+)<\/a>/);
+  const rows = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(([, row]) => row.replace(/<[^>]*>/g, ""));
+  const output = [employer?.[2] + " " + employer?.[1], ...rows].join("\n");
+  console.log(output);
+  expect(output).toBe(`Directors Investment Group https://digfamily.co/
+Cowboy Cards - A flashcard platform for language teachers, built as a 15-person senior capstone project.
+Books4Sale - A CRUD web app for browsing and listing used books.
+Drake Lyrics Generator - A small GPT-2 model trained to generate lyrics.`);
+});

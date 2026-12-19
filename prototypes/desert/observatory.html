@@ -22,8 +22,10 @@ p {margin:3dvh 0 0; font-size:clamp(14px,1.5cqw,21px)}
 h2 {margin:4dvh 0 2.5dvh; font:600 clamp(17px,1.75cqw,25px)/1.33 Inter,Arial,sans-serif}
 ul,footer {font-size:clamp(14px,1.417cqw,20px)}
 ul {margin:0 0 3dvh; padding-left:1.18em; list-style:disc}
-li + li {margin-top:min(1em,2dvh)}
-li span {display:grid; grid-template-columns:12.35em auto; justify-items:start}
+ul {max-width:min(52cqw,60em)}
+li + li {margin-top:min(.8em,1.5dvh)}
+p a {font-weight:inherit; text-decoration:underline; text-underline-offset:.16em}
+a::before {content:""; position:absolute; inset:-4px -5px}
 a {display:inline-block; position:relative; isolation:isolate; color:inherit; font-weight:600; text-decoration:none}
 footer {display:flex; flex-wrap:wrap; gap:1em 2.67cqw; margin-top:auto; color:black}
 footer a {font-weight:500}
@@ -40,30 +42,36 @@ a:focus-visible {outline:1px solid; outline-offset:4px}
   h1 {font-size:min(7.4cqw,5dvh)}
   p {max-width:18em; margin-top:4cqw}
   h2 {margin:auto 0 1.5dvh}
-  ul {font-size:clamp(13px,3.6cqw,16px); margin-bottom:4dvh}
-  li span {display:block}
-  li a {display:block; width:fit-content}
+  ul {max-width:none; font-size:clamp(13px,3.5cqw,16px); margin-bottom:3dvh; line-height:1.35}
   footer {margin-top:0;font-size:clamp(12px,3.65cqw,16px); justify-content:space-between; gap:8px}
 }
 @media (max-height:520px) {
   section {padding-block:4dvh}
   h1 {font-size:min(4.5vw,7dvh)}
   p,h2 {margin-block:1.5dvh}
-  ul {margin-bottom:2dvh}
+  ul {margin-bottom:2dvh; font-size:13px; line-height:1.3; max-width:62vw}
   li + li {margin-top:1dvh}
-  li span {display:grid; grid-template-columns:11.5em auto}
   footer {margin-top:auto}
 }
+#sound {position:absolute; right:4vw; top:4dvh; display:grid; place-items:center; width:42px; height:42px; padding:0; background:none; border:none; color:inherit; cursor:pointer}
+#sound[aria-pressed=true] .mute, #sound[aria-pressed=false] .waves {display:none}
 </style>
 <main>
+<button id="sound" aria-label="Hover sound" title="Mute hover sound" aria-pressed="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+    <path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+    <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+  </svg>
+</button>
 <section>
 <h1>STEPHEN<br>LAJUWOMI</h1>
-<p>Software developer at Directors Investment Group</p>
+<p>Software developer at <a href="https://digfamily.co/">Directors Investment Group</a></p>
 <h2>Projects</h2>
 <ul>
-  <li><span><a href="https://github.com/HSU-Senior-Project-2025/Cowboy_Cards">Cowboy Cards</a>Flashcards for language teachers</span></li>
-  <li><span><a href="https://github.com/slajuwomi/Books4Sale">Books4Sale</a>A marketplace for used books</span></li>
-  <li><span><a href="https://github.com/slajuwomi/drake-lyrics-generator">Drake Lyrics Generator</a>A GPT-2 model that writes lyrics</span></li>
+  <li><span><a href="https://github.com/HSU-Senior-Project-2025/Cowboy_Cards">Cowboy Cards</a> - A flashcard platform for language teachers, built as a 15-person senior capstone project.</span></li>
+  <li><span><a href="https://github.com/slajuwomi/Books4Sale">Books4Sale</a> - A CRUD web app for browsing and listing used books.</span></li>
+  <li><span><a href="https://github.com/slajuwomi/drake-lyrics-generator">Drake Lyrics Generator</a> - A small GPT-2 model trained to generate lyrics.</span></li>
 </ul>
 <footer>
   <a href="https://github.com/slajuwomi">GitHub</a>
@@ -133,14 +141,42 @@ function wordOutline(pixels, width, height, padding) {
   return samples;
 }
 
+const wind = new Audio('sand.mp3');
+wind.volume = .45;
+const sound = document.querySelector('#sound');
+let muted = false;
+function indicateSound(enabled) {
+  sound.setAttribute('aria-pressed', String(enabled));
+  sound.title = enabled ? 'Mute hover sound' : 'Enable hover sound';
+}
+async function swish() {
+  if (muted || (!wind.paused && wind.currentTime < .16)) return;
+  wind.currentTime = 0;
+  wind.playbackRate = .93+Math.random()*.14;
+  try {
+    await wind.play();
+    if (!muted) indicateSound(true);
+  } catch {
+    muted = true;
+    indicateSound(false);
+  }
+}
+sound.addEventListener('click', () => {
+  muted = sound.getAttribute('aria-pressed') === 'true';
+  if (muted) {
+    wind.pause();
+    indicateSound(false);
+  } else swish();
+});
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 for (const link of document.querySelectorAll('a')) {
   let active = false, running = false;
   function start() {
-    if (reduced.matches) return;
     active = true;
     if (running) return;
     running = true;
+    link.querySelector("canvas")?.remove();
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const w = link.offsetWidth, h = link.offsetHeight;
@@ -201,13 +237,21 @@ for (const link of document.querySelectorAll('a')) {
       size:2.1+Math.random()**2*3.1,
       brightness:.34+Math.random()*.51
     }));
-    let last = performance.now(), strength = 0;
+    // Keep a fine layer moving at one speed so random gusts cannot leave gaps.
+    const baseCount = Math.ceil(n/3);
+    for (let i=0; i<baseCount; i++) {
+      Object.assign(grains[i], {
+        position:(i+Math.random()*.35)*n/baseCount, speed:32,
+        spread:Math.random()*2-1, lift:0, size:3.6+Math.random(), brightness:.85
+      });
+    }
+    let last = performance.now(), strength = reduced.matches ? 1 : .68;
     function draw(now) {
-      const dt = Math.min(.05,(now-last)/1000);
+      const dt = Math.max(0,Math.min(.05,(now-last)/1000));
       last = now;
       strength = Math.max(0,Math.min(1,strength+dt*(active ? 4 : -2.6)));
       ctx.clearRect(-w/2-40,-h/2-32,w+80,h+64);
-      if (reduced.matches || (!active && !strength)) {
+      if (!active && (!strength || reduced.matches)) {
         canvas.remove();
         running = false;
         return;
@@ -225,22 +269,36 @@ for (const link of document.querySelectorAll('a')) {
           +.8*eddy+1.35+(1-strength)*6);
         const x = a.x+(b.x-a.x)*f+(a.nx+(b.nx-a.nx)*f)*distance;
         const y = a.y+(b.y-a.y)*f+(a.ny+(b.ny-a.ny)*f)*distance;
-        ctx.globalAlpha = strength*g.brightness*(.44+.56*gust);
+        ctx.globalAlpha = strength*g.brightness*(.62+.38*gust);
         ctx.drawImage(sprite,x-g.size/2,y-g.size/2,g.size,g.size);
+      }
+      if (reduced.matches) {
+        running = false;
+        return;
       }
       requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
+    draw(last);
   }
+  function syncState() {
+    active = link.matches(':hover, :focus-visible');
+    if (active) start();
+    else if (!running) link.querySelector("canvas")?.remove();
+  }
+  reduced.addEventListener('change', syncState);
   // Demonstrate the interaction once when opening this standalone study.
-  if (link === document.querySelector("footer a:last-child")) {
+  if (!reduced.matches && link === document.querySelector("footer a:last-child")) {
     start();
-    setTimeout(() => { active = link.matches(":hover, :focus-visible") }, 3000);
+    setTimeout(syncState, 3000);
   }
-  link.addEventListener('pointerenter',start);
+  link.addEventListener('pointerenter', event => {
+    start();
+    if (event.pointerType !== 'touch') swish();
+  });
+  link.addEventListener('pointermove', () => { if (!active) start() });
   link.addEventListener('focus',start);
-  link.addEventListener('pointerleave',()=>active=link.matches(':focus-visible'));
-  link.addEventListener('blur',()=>active=link.matches(':hover'));
+  link.addEventListener('pointerleave',syncState);
+  link.addEventListener('blur',syncState);
 }
 </script>
 </html>
