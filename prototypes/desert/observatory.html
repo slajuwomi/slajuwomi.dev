@@ -12,14 +12,14 @@ main {
   isolation:isolate;
   overflow:hidden;
   background:65% top / max(100%, 218dvh) auto no-repeat url(observatory.webp);
-  font:17px/1.53 Inter, Arial, sans-serif;
+  font:17px/1.53 var(--body-type, Inter, Arial, sans-serif);
   letter-spacing:-.015em;
   color:#21160f;
 }
 section {padding:10dvh 7.33cqw 6dvh; min-height:100dvh; box-sizing:border-box; display:flex; flex-direction:column}
 h1 {font:400 min(4.5cqw,7dvh)/1.26 Syncopate,sans-serif; letter-spacing:.15em; margin:.33cqw 0 0; color:#261b14}
 p {margin:3dvh 0 0; font-size:clamp(14px,1.5cqw,21px)}
-h2 {margin:4dvh 0 2.5dvh; font:600 clamp(17px,1.75cqw,25px)/1.33 Inter,Arial,sans-serif}
+h2 {margin:4dvh 0 2.5dvh; font:600 clamp(17px,1.75cqw,25px)/1.33 var(--body-type, Inter,Arial,sans-serif)}
 ul,footer {font-size:clamp(14px,1.417cqw,20px)}
 ul {margin:0 0 3dvh; padding-left:1.18em; list-style:disc}
 ul {max-width:min(52cqw,60em)}
@@ -70,6 +70,13 @@ main {background-color:#dba77f}
   article p {max-width:none}
 }
 </style>
+<script src="typefaces.js"></script>
+<script>
+const face = new URLSearchParams(location.search).get('type');
+if (face !== null && /^[0-8]$/.test(face)) {
+  document.documentElement.style.setProperty('--body-type',specimenFamily(specimens[Number(face)]));
+}
+</script>
 <main>
 <section id="home">
 <h1>STEPHEN<br>LAJUWOMI</h1>

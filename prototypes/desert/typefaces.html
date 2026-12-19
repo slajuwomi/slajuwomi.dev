@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body type · Observatory</title>
+<style>
+@font-face{font-family:Syncopate;src:url(syncopate.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f3ede2;color:#302116;font:16px/1.5 Arial,sans-serif}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid #a34e21;outline-offset:4px}
+main{margin:auto;max-width:1680px;padding:4vh 5vw}
+header,nav,.label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.label{font:12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{padding-bottom:16px;border-bottom:1px solid #c6b49d}
+header span:first-child:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#b8511a;margin-right:9px}
+h1{font:clamp(28px,3.1vw,55px)/1.15 Syncopate,sans-serif;margin:4vh 0 10px}
+p{margin:0}
+main>p{color:#6e5948}
+#options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vh 1.6vw;margin:4vh 0}
+#options button{text-align:left;display:flex;flex-direction:column}
+.label{width:100%;padding-bottom:9px}
+.label span+span{color:#815d43}
+.sample{width:100%;flex:1;background:#e4b48b url(observatory.webp) left top / auto 205%;padding:clamp(19px,2vw,34px);border-radius:3px;display:flex;flex-direction:column;gap:1.1em;font:clamp(17px,1.25vw,21px)/1.45 var(--body);letter-spacing:-.015em}
+#options button:hover .sample{outline:2px solid #aa5628;outline-offset:3px}
+b{font-weight:600}
+u{text-underline-offset:.15em}
+#demo,iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#d9a47b}
+nav{position:fixed;right:3vw;top:3vh;background:#281b12f5;color:#fff2d7;padding:7px 10px;border-radius:30px;font-size:14px;gap:2px}
+nav button{padding:7px 11px;border-radius:24px}
+nav button:hover,nav button[aria-pressed=true]{background:#ffffff23}
+#name{padding:0 9px;min-width:125px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:1050px){#options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#options{grid-template-columns:1fr}nav{top:0;right:0;left:0;border-radius:0;flex-wrap:wrap;justify-content:center;font-size:12px}nav button{padding:5px 8px}iframe{top:75px;height:calc(100% - 75px)}header,.label{font-size:10px}}
+</style>
+<main>
+<header><span>Observatory</span><span>Body type &nbsp; / &nbsp; 01–09</span></header>
+<h1>STEPHEN LAJUWOMI</h1>
+<p>Choose a typeface to see it on the homepage and in a blog post. The name stays in Syncopate. Options 07–09 use Mac fonts.</p>
+<div id="options"></div>
+</main>
+<div id="demo" hidden>
+<iframe title="Observatory type preview"></iframe>
+<nav>
+<button id="gallery">All fonts</button>
+<button id="before" aria-label="Previous font">←</button>
+<span id="name" aria-live="polite"></span>
+<button id="after" aria-label="Next font">→</button>
+<button id="home">Home</button>
+<button id="post">Article</button>
+<button id="current">Original</button>
+</nav>
+</div>
+<script src="typefaces.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const demo=el('demo'),frame=document.querySelector('iframe');
+let index=0,article=false,original=false;
+const number=i=>String(i+1).padStart(2,'0');
+function show(i){
+  index=(i+specimens.length)%specimens.length;
+  el('name').textContent=original?'Original':number(index)+' · '+specimens[index][0];
+  el('home').setAttribute('aria-pressed',!article);
+  el('post').setAttribute('aria-pressed',article);
+  el('current').setAttribute('aria-pressed',original);
+  frame.src='observatory.html'+(original?'':'?type='+index)+(article?'#wind':'#home');
+  if(demo.hidden){
+    demo.hidden=false;
+    document.body.style.overflow='hidden';
+    el('gallery').focus();
+  }
+}
+function choose(i){original=false;show(i)}
+function closeDemo(){
+  demo.hidden=true;
+  document.body.style.overflow='';
+  el('options').children[index].focus({preventScroll:true});
+}
+specimens.forEach((font,i)=>{
+  const button=document.createElement('button');
+  button.style.setProperty('--body',specimenFamily(font));
+  button.innerHTML='<span class="label"><span>'+number(i)+' · '+font[0]+'</span><span>'+font[1]+'</span></span>'+
+    '<span class="sample"><span>Software developer at <u>Directors Investment Group</u></span>'+
+    '<span><b>Cowboy Cards</b> - A flashcard platform for language teachers, built as a 15-person senior capstone project.</span>'+
+    '<span>A little dust spilling off a ridge gives the whole landscape a direction.</span></span>';
+  button.onclick=()=>choose(i);
+  el('options').append(button);
+});
+el('before').onclick=()=>choose(index-1);
+el('after').onclick=()=>choose(index+1);
+el('home').onclick=()=>{article=false;show(index)};
+el('post').onclick=()=>{article=true;show(index)};
+el('current').onclick=()=>{original=!original;show(index)};
+el('gallery').onclick=closeDemo;
+window.addEventListener('keydown',event=>{
+  if(event.metaKey||event.ctrlKey||event.altKey)return;
+  if(/^[1-9]$/.test(event.key))choose(Number(event.key)-1);
+  else if(!demo.hidden){
+    if(event.key==='Escape')closeDemo();
+    if(event.key==='ArrowRight')choose(index+1);
+    if(event.key==='ArrowLeft')choose(index-1);
+  }
+});
+</script>
+</html>
