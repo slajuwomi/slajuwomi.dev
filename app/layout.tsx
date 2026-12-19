@@ -1,3 +1,4 @@
+import { SandNavigation } from "@/components/sand-navigation";
 import type { Metadata } from "next";
 import { Lora } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
@@ -45,6 +46,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/favicon/portrait/apple-touch-icon.png" />
       </head>
       <body className="min-h-full antialiased">
+        <SandNavigation />
         <FerrofluidBackground />
         <main className="site-canvas">
           <div className="site-column">

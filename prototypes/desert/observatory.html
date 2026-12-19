@@ -53,18 +53,25 @@ a:focus-visible {outline:1px solid; outline-offset:4px}
   li + li {margin-top:1dvh}
   footer {margin-top:auto}
 }
-#sound {position:absolute; right:4vw; top:4dvh; display:grid; place-items:center; width:42px; height:42px; padding:0; background:none; border:none; color:inherit; cursor:pointer}
-#sound[aria-pressed=true] .mute, #sound[aria-pressed=false] .waves {display:none}
+[hidden] {display:none}
+h1:focus {outline:none}
+section:not(#home) {align-items:flex-start; gap:5dvh; padding-block:8dvh}
+section:not(#home) h1 {font-size:clamp(26px,3vw,48px); letter-spacing:.045em}
+ol {list-style:none; padding:0; margin:0}
+ol li {margin-bottom:4dvh}
+time,small {display:block; font-size:14px; margin-bottom:.6em}
+article,ol {max-width:min(51vw,620px)}
+article p {font-size:clamp(16px,1.32vw,20px); line-height:1.6; margin-top:1em}
+section:not(#home) a {font-size:clamp(15px,1.4vw,20px)}
+main {background-color:#dba77f}
+@media (max-width:900px) {
+  main:has(section:not(#home):not([hidden])) {background-position:left top; background-size:auto 160%; background-color:#dba77f}
+  article,ol {max-width:100%}
+  article p {max-width:none}
+}
 </style>
 <main>
-<button id="sound" aria-label="Hover sound" title="Mute hover sound" aria-pressed="true">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-    <path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
-    <path class="mute" d="m16 10 5 5m0-5-5 5"/>
-  </svg>
-</button>
-<section>
+<section id="home">
 <h1>STEPHEN<br>LAJUWOMI</h1>
 <p>Software developer at <a href="https://digfamily.co/">Directors Investment Group</a></p>
 <h2>Projects</h2>
@@ -78,10 +85,53 @@ a:focus-visible {outline:1px solid; outline-offset:4px}
   <a href="https://www.linkedin.com/in/stephenlajuwomi/">LinkedIn</a>
   <a href="mailto:stephenlajuwomi@gmail.com">Email</a>
   <a href="https://x.com/stephenlearns">Twitter</a>
-  <a href="https://slajuwomi.dev/writing">Blog</a>
+  <a href="#blog">Blog</a>
 </footer>
 </section>
+<section id="blog" hidden>
+  <a href="#home">← Home</a>
+  <h1>Blog</h1>
+  <ol>
+    <li><time>Dec 18, 2026</time><a href="#wind">Drawing wind without drawing arrows</a></li>
+    <li><time>Nov 24, 2026</time><a href="#flashcards">The back of a flashcard</a></li>
+    <li><time>Oct 12, 2026</time><a href="#walking">Making a machine feel heavy</a></li>
+  </ol>
+</section>
+<section id="wind" hidden>
+  <a href="#blog">← Blog</a>
+  <article>
+    <small>Dec 18, 2026 · Sample post</small>
+    <h1>Drawing wind without drawing arrows</h1>
+    <p>Try covering the walker with your hand. You can still tell which way the wind is blowing. A little dust spilling off a ridge gives the whole landscape a direction.</p>
+    <p>I wanted the links to do the same thing. The first version sent grains around a perfect oval. It looked like a tiny string of Christmas lights.</p>
+    <p>The useful change was giving the grains room to wander. Most stay close to the letters. A few catch a gust and disappear.</p>
+  </article>
+  <a href="#flashcards">Next post →</a>
+</section>
+<section id="flashcards" hidden>
+  <a href="#blog">← Blog</a>
+  <article>
+    <small>Nov 24, 2026 · Sample post</small>
+    <h1>The back of a flashcard</h1>
+    <p>How much can you put on the back of a flashcard before it becomes a textbook?</p>
+    <p>Take the Spanish word “banco.” A translation gives you a bank or a bench. One sentence about sitting down in the park clears it right up.</p>
+    <p>That’s the version I’d want to study. Give me the sentence first and let me ask for the translation if I get stuck.</p>
+  </article>
+  <a href="#walking">Next post →</a>
+</section>
+<section id="walking" hidden>
+  <a href="#blog">← Blog</a>
+  <article>
+    <small>Oct 12, 2026 · Sample post</small>
+    <h1>Making a machine feel heavy</h1>
+    <p>The easiest way to spot a bad walk cycle is to ignore the legs and watch one foot. Pick a spot on the ground when it lands. Does it stay there?</p>
+    <p>Even a few pixels of sliding can make a giant machine look like it’s skating. Planting each foot gave the walker traction.</p>
+    <p>Then came the fun part. Let the body settle a beat after touchdown, and let the telescope keep scanning the horizon.</p>
+  </article>
+  <a href="#home">Home →</a>
+</section>
 </main>
+<script src="../../public/sandstorm.js"></script>
 <script>
 // Join the top and bottom silhouettes into one clockwise loop. Empty columns
 // bridge gaps between letters, so the trail never dives inside a glyph.
@@ -141,33 +191,48 @@ function wordOutline(pixels, width, height, padding) {
   return samples;
 }
 
-const wind = new Audio('sand.mp3');
+const wind = new Audio('../../public/sand.mp3');
 wind.volume = .45;
-const sound = document.querySelector('#sound');
-let muted = false;
-function indicateSound(enabled) {
-  sound.setAttribute('aria-pressed', String(enabled));
-  sound.title = enabled ? 'Mute hover sound' : 'Enable hover sound';
-}
-async function swish() {
-  if (muted || (!wind.paused && wind.currentTime < .16)) return;
+function swish() {
+  if (!wind.paused && wind.currentTime < .16) return;
   wind.currentTime = 0;
   wind.playbackRate = .93+Math.random()*.14;
+  // Browsers may require a first interaction. Retry on every subsequent hover.
+  wind.play().catch(() => {});
+}
+
+const pages = [...document.querySelectorAll('main > section')];
+function showPage() {
+  const page = pages.find(item => '#'+item.id === location.hash) || pages[0];
+  for (const item of pages) item.hidden = item !== page;
+  document.title = page === pages[0] ? 'Stephen Lajuwomi · Observatory'
+    : page.querySelector('h1').textContent+' · Stephen Lajuwomi';
+  window.scrollTo(0,0);
+  return page;
+}
+showPage();
+history.scrollRestoration = 'manual';
+let transitioning = false;
+async function changePage() {
+  if (transitioning) return;
+  transitioning = true;
+  const change = () => {
+    const page = showPage();
+    const heading = page.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+  };
   try {
-    await wind.play();
-    if (!muted) indicateSound(true);
-  } catch {
-    muted = true;
-    indicateSound(false);
+    if (window.sandstorm) await window.sandstorm(change);
+    else change();
+  } finally {
+    transitioning = false;
+    // Back/Forward can change the destination while the sand is clearing.
+    const target = pages.find(item => '#'+item.id === location.hash) || pages[0];
+    if (target.hidden) changePage();
   }
 }
-sound.addEventListener('click', () => {
-  muted = sound.getAttribute('aria-pressed') === 'true';
-  if (muted) {
-    wind.pause();
-    indicateSound(false);
-  } else swish();
-});
+window.addEventListener('hashchange', changePage);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 for (const link of document.querySelectorAll('a')) {
@@ -287,7 +352,7 @@ for (const link of document.querySelectorAll('a')) {
   }
   reduced.addEventListener('change', syncState);
   // Demonstrate the interaction once when opening this standalone study.
-  if (!reduced.matches && link === document.querySelector("footer a:last-child")) {
+  if (!location.hash && !reduced.matches && link === document.querySelector("footer a:last-child")) {
     start();
     setTimeout(syncState, 3000);
   }
