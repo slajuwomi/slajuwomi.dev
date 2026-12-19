@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
@@ -53,7 +54,8 @@ export default async function PostPage({ params }: PostPageProps) {
   }
 
   return (
-    <article className="page-stack">
+    <article className="reading">
+      <Link href="/writing">← Blog</Link>
       <header>
         {post.date ? <p className="meta">{formatDate(post.date)}</p> : null}
         <h1 className="post-title">{post.title}</h1>

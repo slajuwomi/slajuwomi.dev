@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAllPosts } from "@/lib/writing";
 
 export const metadata: Metadata = {
-  title: "Writing",
+  title: "Blog",
   description: "Notes and longer-form writing by Stephen Lajuwomi.",
 };
 
@@ -28,22 +28,23 @@ export default function WritingPage() {
   const posts = getAllPosts();
 
   return (
-    <div className="page-stack">
+    <div className="reading">
+      <Link href="/">← Home</Link>
       <section className="work-block">
-        <h1 className="page-title">Writing</h1>
+        <h1 className="page-title">Blog</h1>
         {posts.length === 0 ? (
           <p className="empty-note">Nothing published yet.</p>
         ) : (
           <ol className="writing-list">
             {posts.map((post) => (
               <li key={post.slug} className="writing-item">
-                <Link href={`/writing/${post.slug}`}>
-                  {post.date ? <div className="meta">{formatDate(post.date)}</div> : null}
-                  <div className="item-title">{post.title}</div>
-                  {post.description ? (
-                    <p className="item-excerpt">{post.description}</p>
-                  ) : null}
-                </Link>
+                {post.date ? (
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                ) : null}
+                <Link href={`/writing/${post.slug}`}>{post.title}</Link>
+                {post.description ? (
+                  <p className="item-excerpt">{post.description}</p>
+                ) : null}
               </li>
             ))}
           </ol>

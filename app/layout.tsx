@@ -1,9 +1,5 @@
 import { SandNavigation } from "@/components/sand-navigation";
 import type { Metadata } from "next";
-import { Lora } from "next/font/google";
-import { SiteChrome } from "@/components/site-chrome";
-import { FerrofluidBackground } from "@/components/ferrofluid-background";
-import { ThemeLab } from "@/components/theme-lab";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,20 +12,28 @@ export const metadata: Metadata = {
     "Stephen Lajuwomi is a software developer building practical web tools and learning in public.",
 };
 
-const lora = Lora({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-lora",
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${lora.variable} h-full`}>
+    <html lang="en">
       <head>
+        <link
+          rel="preload"
+          as="font"
+          href="/fonts/space-grotesk.woff2"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          as="font"
+          href="/fonts/syncopate.woff2"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link rel="icon" href="/favicon/portrait/favicon.ico" sizes="any" />
         <link
           rel="icon"
@@ -43,17 +47,14 @@ export default function RootLayout({
           sizes="32x32"
           href="/favicon/portrait/favicon-32x32.png"
         />
-        <link rel="apple-touch-icon" href="/favicon/portrait/apple-touch-icon.png" />
+        <link
+          rel="apple-touch-icon"
+          href="/favicon/portrait/apple-touch-icon.png"
+        />
       </head>
       <body className="min-h-full antialiased">
         <SandNavigation />
-        <FerrofluidBackground />
-        <main className="site-canvas">
-          <div className="site-column">
-            <SiteChrome>{children}</SiteChrome>
-          </div>
-        </main>
-        {process.env.NODE_ENV === "development" ? <ThemeLab /> : null}
+        <main className="site-canvas">{children}</main>
       </body>
     </html>
   );
