@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sand studies · Observatory</title>
+<style>
+@font-face{font-family:Syncopate;src:url(syncopate.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f3ede2;color:#352217;font:16px/1.5 Arial,sans-serif}
+button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #a45123;outline-offset:4px}
+main{max-width:1800px;margin:auto;padding:6vh 5vw}
+header,aside,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #b9a996;padding-bottom:17px}
+header,small,footer{font:12px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+header span:first-child:before{content:"";display:inline-block;width:11px;height:11px;background:#bc5428;border-radius:50%;margin-right:10px}
+aside{margin:6vh 0 5vh}
+h1{font:clamp(32px,4.6vw,76px)/1 Syncopate,sans-serif;letter-spacing:.025em;margin:0 0 14px}
+p{margin:0;color:#725f4e}
+#all{background:#382519;color:#fff5df;border-radius:40px;padding:13px 22px;white-space:nowrap}
+#all:hover{background:#924524}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4vh 1.4vw}
+#grid button{text-align:left}
+#grid canvas{display:block;width:100%;aspect-ratio:1.55;background:center/cover url(observatory.webp);margin-bottom:12px;border-radius:3px}
+#grid button:hover{color:#a54116}
+#grid small{color:#956747;margin-right:10px}
+strong{font-weight:500;font-size:clamp(16px,1.35vw,23px);letter-spacing:-.035em}
+footer{margin-top:6vh;border-top:1px solid #b9a996;padding-top:18px;color:#765d49}
+#stage,iframe,#veil{position:fixed;inset:0;width:100%;height:100%;border:0}
+#stage{background:#d7a378}
+iframe{pointer-events:none}
+nav{position:fixed;bottom:4vh;right:3vw;padding:7px 10px;background:#251910ed;color:#fff1df;border-radius:30px;font-size:14px;gap:4px}
+nav button{padding:8px 12px;border-radius:30px}
+nav button:hover{background:#ffffff29}
+#name{margin:0 10px}
+#veil{pointer-events:none}
+[hidden]{display:none!important}
+@media(max-width:1050px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){#grid{grid-template-columns:repeat(2,1fr);column-gap:14px}aside,footer{align-items:start;flex-direction:column}nav{bottom:auto;top:1vh;left:2vw;right:2vw;flex-wrap:wrap;justify-content:center;font-size:12px;border-radius:12px}nav button{padding:6px}#stage iframe{top:78px;height:calc(100% - 78px)}#name{margin:0 4px}header,footer{font-size:10px}main{padding-top:4vh}#grid small{margin-right:6px}}
+</style>
+<main>
+<header><span>Observatory</span><span>Motion studies &nbsp; / &nbsp; 01–10</span></header>
+<aside><div><h1>Sandstorms</h1><p>Hover to preview. Select a study to see it fill the screen.</p></div><button id="all">▶ &nbsp; Play all ten</button></aside>
+<div id="grid"></div>
+<footer><span>1–9, 0 &nbsp; Select &nbsp; · &nbsp; Space &nbsp; Replay &nbsp; · &nbsp; R &nbsp; Reverse</span><span>← → &nbsp; Browse &nbsp; · &nbsp; Esc &nbsp; Gallery</span></footer>
+</main>
+<div id="stage" hidden>
+<iframe title="Home preview" src="observatory.html#home" inert></iframe>
+<iframe title="Blog preview" src="observatory.html#blog" inert hidden></iframe>
+<nav>
+<button id="exit">▦ Gallery</button>
+<button id="prev" aria-label="Previous study">←</button>
+<span id="name" aria-live="polite"></span>
+<button id="next" aria-label="Next study">→</button>
+<button id="play">Replay</button>
+<button id="back">Reverse</button>
+<button id="tour">Play all</button>
+</nav>
+<canvas id="veil"></canvas>
+</div>
+<script src="studies.js"></script>
+</html>
