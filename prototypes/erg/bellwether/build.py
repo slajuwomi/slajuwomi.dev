@@ -14,7 +14,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
 scene.render.fps = 24
-scene.frame_end = 73
+scene.frame_start = 0
+scene.frame_end = 36 * scene.render.fps
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 12
 scene.cycles.use_denoising = True
@@ -373,6 +374,57 @@ for j in range(4):
     cyl((5.51, (j - 1.5) * 0.87, 5.38), 0.29, 0.12, dark, 16, axis=X)
 for j in range(7):
     block(((j - 3) * 1.22, 0, 4.01), (0.23, 3.7, 0.22), steel, 0.04)
+# Hinged service doors, handrails and exposed fuel returns.
+for side in (-1, 1):
+    for x in (-1.43, -0.475, 0.475, 1.425):
+        for z in (5.08, 5.66):
+            cyl((x - 0.39, side * 2.47, z), 0.039, 0.18, steel, 8)
+        for dx in (-0.17, 0.17):
+            tube((x + dx, side * 2.44, 5.32), (x + dx, side * 2.54, 5.32), 0.026, rim)
+        cyl((x, side * 2.54, 5.32), 0.025, 0.36, dark, 8, axis=X)
+        for j in range(4):
+            block((x, side * 2.446, 5.58 + 0.057 * j), (0.47, 0.041, 0.027), steel, 0)
+    for j in range(3):
+        y = side * (2.48 + j * 0.081)
+        pipe(
+            [
+                (1.2, y, 4.98),
+                (1.4, y, 4.83),
+                (3.94, y, 4.83),
+                (4.45, y, 4.67),
+                (4.66, side * 2.19, 4.57),
+            ],
+            0.035,
+            [dark, rim, steel][j],
+        )
+    for x in (1.66, 2.85, 3.74):
+        block((x, side * 2.55, 4.83), (0.08, 0.31, 0.13), steel)
+    for x in (-4.87, 4.87):
+        for j in range(4):
+            block((x, side * 2.29, 5.02 + 0.19 * j), (0.18, 0.15, 0.08), steel)
+    for x in (-4.8, -3.8, -2.8):
+        tube((x, side * 2.05, 6), (x, side * 2.05, 6.63), 0.028, steel)
+    for h in (6.35, 6.63):
+        tube((-4.82, side * 2.05, h), (-2.77, side * 2.05, h), 0.024, rim)
+for i in range(5):
+    y = (i - 2) * 0.76
+    tube((-5.59, y - 0.18, 5.16), (-5.59, y + 0.1, 5.53), 0.018, steel)
+    cyl((-5.61, y + 0.1, 5.5), 0.021, 0.4, black, 6, axis=Z)
+for side in (-1, 1):
+    for j in range(5):
+        x = -4.6 + j * 0.19
+        block(
+            (x, side * 2.454, 5.01), (0.095, 0.037, 0.085), black if j % 2 else amber, 0
+        )
+    pipe(
+        [
+            (-5.19, side * 2.01, 4.67),
+            (-5.62, side * 1.98, 4.79),
+            (-5.62, side * 0.11, 4.79),
+        ],
+        0.055,
+        steel,
+    )
 finish("Bridge • armored modules and drive train", body)
 group("02   /   Observatory")
 for z, r, h, m in [
@@ -415,10 +467,73 @@ for x, y, h in [(3.82, -1.2, 4.86), (4.46, -0.4, 3.26), (3.85, 1.22, 2.74)]:
     cyl((x, y, 6.12 + h), 0.036, 0.085, lamp, 8)
     cyl((x, y, 6 + h * 0.69), 0.022, 0.66, steel, 6, axis=Y)
 cyl((4.4, -1.76, 6.75), 0.055, 1.34, dark)
-dish = V((0.45, -0.68, 0.58)).normalized()
-cyl((4.4, -1.76, 7.47), 0.11, 0.32, bone, 28, 0.54, dish)
-cyl((4.4, -1.76, 7.47), 0.034, 1.15, dark, 8, axis=dish)
+# Rotating telemetry array on a fixed fork.
+D = V((4.4, -1.76, 7.47))
+for offset, r, h, m in [
+    (-0.47, 0.18, 0.4, steel),
+    (-0.28, 0.215, 0.09, rim),
+    (-0.14, 0.095, 0.32, dark),
+]:
+    cyl(D + Z * offset, r, h, m, 16)
+for side in (-1, 1):
+    for j in range(3):
+        x = 3.82 + side * 0.23
+        tube((3.82, -1.2, 8.05 + j * 0.72), (x, -1.2, 8.55 + j * 0.72), 0.022, steel, 6)
+        tube((x, -1.2, 8.55 + j * 0.72), (3.82, -1.2, 8.77 + j * 0.72), 0.022, rim, 6)
+    pipe(
+        [
+            (3.82, -1.2, 9.5),
+            (3.82 + side * 0.43, -1.2, 7.9),
+            (3.82 + side * 0.63, -1.2, 6.11),
+        ],
+        0.014,
+        dark,
+        5,
+    )
+for j in range(60):
+    angle = tau * j / 60
+    d = V((cos(angle), sin(angle), 0))
+    block(
+        d * 2.865 + Z * 6.828,
+        (0.08, 0.115, 0.21 if j % 5 == 0 else 0.095),
+        steel if j % 5 else hull,
+        0.009,
+        angle,
+    )
 finish("Gallery • trusses, access ladder and telemetry", body)
+
+dish_axis = V((0.45, -0.68, 0.58)).normalized()
+across = Z.cross(dish_axis).normalized()
+vertical = dish_axis.cross(across)
+
+
+def bowl(r, a):
+    return (
+        D
+        + (0.025 + 0.46 * r * r) * dish_axis
+        + r * (across * cos(a) + vertical * sin(a))
+    )
+
+
+rings = [
+    [bowl(r, tau * i / 32) for i in range(32)]
+    for r in (0.07, 0.19, 0.32, 0.46, 0.59, 0.68)
+]
+loft(rings, ivory, True, False)
+pipe(rings[-1] + [rings[-1][0]], 0.025, rim)
+for j in range(8):
+    a = tau * j / 8
+    pipe(
+        [bowl(r, a) - dish_axis * 0.025 for r in (0.07, 0.32, 0.52, 0.68)],
+        0.025,
+        steel,
+        6,
+    )
+    if j % 2 == 0:
+        tube(bowl(0.64, a), D + dish_axis * 0.7, 0.014, dark, 6)
+cyl(D, 0.13, 0.21, steel, 16, axis=dish_axis)
+cyl(D + dish_axis * 0.71, 0.079, 0.18, rim, 12, axis=dish_axis)
+receiver = finish("Telemetry • steerable dish", body, D)
 
 R = 2.82
 C = Z * 6.96
@@ -488,10 +603,49 @@ for i in range(16):
     t = 1.43 + i * 0.11
     pipe([shell(a * 0.061, t, R - 0.095) for a in range(-5, 6)], 0.101, steel, 8)
 # Dark internal backing and lens barrel.
+# A light trap behind the rollers prevents sky leaking through the slot.
+loft(
+    [[shell(a, pi * i / 32, 1.68) for a in (-0.62, 0.62)] for i in range(33)],
+    black,
+    False,
+    False,
+)
 cyl(C + Z * 0.02, 2.78, 0.08, black, 48)
 for i in range(24):
     t = pi * i / 24
     tube(shell(-0.26, t, 1.82), shell(0.26, t, 1.82), 0.14, black)
+# Inspection hatch, cable runs and the rolling shutter guides.
+for sign in (-1, 1):
+    for angle in (0.43, 0.91, 1.33):
+        pipe(
+            [shell(sign * angle, j * pi / 32, R + 0.006) for j in range(33)],
+            0.014,
+            bone,
+            5,
+        )
+    for j in range(11):
+        t = 0.065 + j * 0.121
+        tube(
+            shell(sign * 0.297, t, R), shell(sign * 0.297, t, R + 0.048), 0.046, hull, 8
+        )
+    for j in range(8):
+        a = sign * (0.4 + 0.134 * j)
+        pipe([shell(a, t, R + 0.014) for t in (0.044, 0.087, 0.13)], 0.022, rim, 6)
+    hatch = C + Z * 0.74
+    cyl(hatch + L * sign * 2.707, 0.42, 0.09, bone, 32, axis=L)
+    cyl(hatch + L * sign * 2.766, 0.326, 0.05, steel, 32, axis=L)
+    cyl(hatch + L * sign * 2.805, 0.245, 0.047, ivory, 24, axis=L)
+    for j in range(6):
+        a = pi * j / 6
+        cyl(
+            hatch + L * sign * 2.804 + 0.29 * (F * cos(a) + Z * sin(a)),
+            0.027,
+            0.05,
+            rim,
+            6,
+            axis=L,
+        )
+dome = finish("Azimuth • ceramic cladding", body, C)
 aim = (F + 0.48 * Z).normalized()
 for d, r, h, m in [
     (1.66, 0.6, 1.45, dark),
@@ -504,7 +658,28 @@ for d, r, h, m in [
     (2.53, 0.267, 0.028, glass),
 ]:
     cyl(C + aim * d, r, h, m, 36, axis=aim)
-dome = finish("Azimuth • ceramic cladding and optical tube", body, C)
+# The optical assembly pivots in elevation inside the dome.
+for j in range(16):
+    v = L * cos(tau * j / 16) + aim.cross(L) * sin(tau * j / 16)
+    cyl(C + aim * 2.48 + v * 0.475, 0.021, 0.034, silver, 6, axis=aim)
+    tube(C + aim * 1.86 + v * 0.595, C + aim * 2.11 + v * 0.595, 0.038, steel, 6)
+# Longitudinal stays carry the three light baffles ahead of the optic.
+for j in range(8):
+    a = tau * j / 8
+    side = 0.54 * (L * cos(a) + aim.cross(L) * sin(a))
+    tube(C + aim * 2.42 + side, C + aim * 2.66 + side, 0.022, steel, 6)
+for d, r, m in [(2.56, 0.549, rim), (2.61, 0.537, dark), (2.66, 0.55, steel)]:
+    ring = [
+        C + aim * d + r * (L * cos(tau * j / 40) + aim.cross(L) * sin(tau * j / 40))
+        for j in range(41)
+    ]
+    pipe(ring, 0.033, m, 6)
+cyl(C + aim * 2.535, 0.24, 0.024, blue, 36, 0.17, aim)
+cyl(C + aim * 2.56, 0.161, 0.03, glass, 36, axis=aim)
+optics = finish("Elevation • optical barrel", dome, C)
+optics.location = (0, 0, 0)
+optics.rotation_mode = "QUATERNION"
+
 group("03   /   Walking gear")
 
 
@@ -553,6 +728,30 @@ def link(length, thigh):
         0.045,
         black,
     )
+    for z in (0.52, length - 0.52):
+        block((0, 0, z), (w * 1.96, w * 1.68, 0.09), rim, 0.022)
+    for side in (-1, 1):
+        for j in range(6):
+            a = tau * j / 6
+            cyl(
+                (side * w * 1.055, 0.245 * w * cos(a), 0.245 * w * sin(a)),
+                0.029,
+                0.04,
+                dark,
+                6,
+                axis=X,
+            )
+        for j in range(5):
+            block(
+                (side * w * 0.91, 0, 0.69 + j * 0.086),
+                (0.037, w * 0.69, 0.041),
+                steel,
+                0,
+            )
+        for j in range(3):
+            cyl(
+                (side * 0.16, w + 0.14, length * 0.63 + 0.068 * j), 0.103, 0.04, rim, 10
+            )
     return finish("Femur" if thigh else "Tibia", root)
 
 
@@ -602,11 +801,37 @@ def pose(obj, a, b, out, frame):
 
 
 # In-place three-second stride. Translate the root -2.4 m/cycle to plant the feet.
-for frame in range(1, 74):
-    t = (frame - 1) / 72
+# Timed observations (seconds, bearing, elevation). Repeated values are dwells.
+targets = [
+    (0, 0, 25.64),
+    (7, 32, 16),
+    (10, 32, 16),
+    (12, 28, 20),
+    (15, 28, 20),
+    (21, 53, 46),
+    (23, 53, 46),
+    (32, -7, 33),
+    (34, -7, 33),
+    (36, 0, 25.64),
+]
+for frame in range(scene.frame_end + 1):
+    sec = frame / scene.render.fps
+    for (start, a, b), (end, c, d) in zip(targets, targets[1:]):
+        if sec <= end:
+            f = (sec - start) / (end - start)
+            ease = f * f * (3 - 2 * f)
+            dome.rotation_euler.z = math.radians(a + (c - a) * ease)
+            pitch = math.radians(b + (d - b) * ease) - math.atan(0.48)
+            optics.rotation_quaternion = Quaternion(-L, pitch)
+            break
+    optics.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+    receiver.rotation_euler.z = math.radians(
+        43 * sin(tau * sec / 12) + 12 * sin(tau * sec / 9)
+    )
+    receiver.keyframe_insert(data_path="rotation_euler", frame=frame)
+    t = frame / 72
     body.location.z = 0.064 * sin(2 * tau * t)
     body.keyframe_insert(data_path="location", frame=frame)
-    dome.rotation_euler.z = 0.15 * sin(tau * t)
     dome.keyframe_insert(data_path="rotation_euler", frame=frame)
     for s, i, top, shin, shoe in legs:
         phase = (t + (0 if s * (-1) ** i == 1 else 0.5)) % 1
@@ -634,13 +859,14 @@ for frame in range(1, 74):
         shoe.location = b - Z * 0.55
         shoe.keyframe_insert(data_path="location", frame=frame)
 
-scene.frame_set(1)
+scene.frame_set(0)
 bpy.ops.export_scene.gltf(
     filepath=str(OUT / "bellwether.glb"),
     export_format="GLB",
     export_animation_mode="SCENE",
     export_anim_scene_split_object=False,
     export_frame_range=True,
+    export_frame_step=2,
     export_force_sampling=True,
     export_optimize_animation_size=True,
     export_extras=False,
@@ -723,11 +949,14 @@ for area in bpy.context.screen.areas:
         area.spaces.active.overlay.show_overlays = False
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "Bellwether.blend"), compress=True)
 for name, pos, frame in [
-    ("bow", (-15, -27, 10), 1),
-    ("stern", (19, 22, 17), 22),
-    ("profile", (0, -30, 6), 48),
+    ("bow", (-15, -27, 10), 0),
+    ("stern", (19, 22, 17), 21),
+    ("profile", (0, -30, 6), 504),
+    ("optics", (-6, -11, 10.65), 192),
 ]:
     view(pos)
+    if name == "optics":
+        point(cam, (0, 0, 7.86))
     scene.frame_set(frame)
     scene.render.filepath = str(OUT / (name + ".png"))
     bpy.ops.render.render(write_still=True)
