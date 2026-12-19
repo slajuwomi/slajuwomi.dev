@@ -31,14 +31,42 @@
       return (noise[row+l]*(1-a)+noise[row+r]*a)*(1-b)
         + (noise[next+l]*(1-a)+noise[next+r]*a)*b;
     }
-    // Bake the turbulent layers once. Scroll them at different speeds per frame.
-    const stride = fw*2, clouds = new Float32Array(stride*fh*2);
-    for (let y=0; y<fh*2; y++) {
-      for (let x=0; x<stride; x++) {
-        const u = (x+y)*5/Math.max(fw,fh), v = (x-y)*8/Math.max(fw,fh);
-        const warp = sample(u,v);
-        clouds[y*stride+x] = warp + .55*sample(u*2+warp,v*2)
-          + .26*sample(u*5,v*6+warp*3) + .14*sample(u*11,v*14) + .07*sample(u*23,v*32);
+    // Each rolling pocket has its own lifetime, spin and crosswind. Stagger
+    // them along the route so the wake keeps moving after the front passes.
+    const span = Math.max(fw,fh);
+    const rolls = Array.from({length: 24}, (_,i) => {
+      const peak = (i+Math.random())/24;
+      const lane = (Math.random()-.5)*1.15;
+      return {
+        peak, lane, lifetime: .16+Math.random()*.23,
+        radius: span*(.09+Math.random()*.2),
+        spin: (Math.random()<.5 ? -1 : 1)*(2+Math.random()*3),
+        velocity: .42+Math.random()*.93,
+      };
+    });
+    const dx = new Float32Array(fw*fh), dy = new Float32Array(fw*fh);
+    function stir(progress) {
+      dx.fill(0);
+      dy.fill(0);
+      for (const roll of rolls) {
+        const age = (progress-roll.peak)/roll.lifetime;
+        if (Math.abs(age)>=1) continue;
+        const pulse = 1-age*age;
+        const center = .5+(.5-roll.peak)*.8+(roll.peak-progress)*1.45*roll.velocity;
+        const cx = (center+roll.lane)*fw, cy = (center-roll.lane)*fh;
+        const r = roll.radius*(1+.32*age);
+        const turn = roll.spin*pulse*(1+age*.5);
+        for (let y=Math.max(0,Math.floor(cy-r)); y<Math.min(fh,cy+r); y++) {
+          for (let x=Math.max(0,Math.floor(cx-r)); x<Math.min(fw,cx+r); x++) {
+            const u = x-cx, v = y-cy;
+            const weight = 1-(u*u+v*v)/(r*r);
+            if (weight<=0) continue;
+            const angle = turn*weight*weight;
+            const sin = Math.sin(angle), cos = Math.cos(angle)-1;
+            dx[y*fw+x] += u*cos-v*sin;
+            dy[y*fw+x] += v*cos+u*sin;
+          }
+        }
       }
     }
     const dust = document.createElement('canvas');
@@ -58,28 +86,33 @@
     return {
       canvas,
       paint(progress, time) {
-        const travel = 1-Math.exp(-time*.88);
+        stir(progress);
         const surge = Math.sin(time*7+phase);
         const turbulence = Math.sin(progress*Math.PI);
         const density = clamp(Math.min(progress,1-progress)*16);
         const cover = clamp(1-Math.abs(progress-.5)*15);
-        const shift = Math.floor(fw*travel*.92)%fw + stride*(Math.floor(fh*travel*.82)%fh);
-        const drift = Math.floor(fw*travel*.5)%fw + stride*(Math.floor(fh*travel*.4)%fh);
-        const front = progress*2.6-.3 + .035*surge*turbulence;
+        const front = progress*3.2-.3 + .05*surge*turbulence;
+        const crosswind = Math.sin(time*5+phase)*.18;
         let i = 0;
         for (let y=0; y<fh; y++) {
-          const ridge = Math.sin(y/fh*14+time*6+phase);
-          const curl = Math.sin(y/fh*26-time*9+phase);
           for (let x=0; x<fw; x++) {
-            const k = y*stride+x;
-            const haze = clouds[k+drift];
-            const bend = Math.round(fw*(.028*ridge+.013*curl+.09*haze)*turbulence);
-            const cloud = clouds[Math.max(0,Math.min(clouds.length-1,k+shift+bend))];
-            const depth = front - 1 + .5*(x/fw+y/fh) + .27*cloud + .14*haze + .046*ridge;
+            const k = y*fw+x;
+            const u = (x+dx[k])/span, v = (y+dy[k])/span;
+            // Fast streamers cut through slower, darker billows. Sample
+            // continuously so the field doesn't crawl in whole-pixel steps.
+            const along = u+v, across = u-v;
+            const haze = sample(3*along+time*2.1, 4*across+crosswind);
+            const roll = sample(6*along+time*5+haze, 8*across-time*1.4+haze);
+            const fold = across+.16*haze+.055*roll;
+            const cloud = sample(9*along+time*9+roll, 18*fold+time*2.2);
+            const streak = sample(14*along+time*18, 54*fold+cloud+time*2);
+            const grit = sample(46*along+time*43, 113*fold+streak);
+            const wall = .36*haze+.21*roll+.095*cloud+.042*streak;
+            const depth = front-1+.5*(x/fw+y/fh)+wall;
             const edge = Math.min(depth,1.6-depth);
-            const alpha = density*Math.max(cover,clamp(.5 + edge*5));
-            const billow = cloud*(53+13*surge)+haze*39;
-            const light = billow + 38*Math.exp(-Math.abs(edge)*14) - 22*y/fh;
+            const alpha = density*Math.max(cover,clamp(.5+edge*5));
+            const billow = 66*haze+48*roll+36*cloud+25*streak+14*grit;
+            const light = billow+38*Math.exp(-Math.abs(edge)*14)-22*y/fh;
             frame.data[i++] = 204+light;
             frame.data[i++] = 137+light+8*surge;
             frame.data[i++] = 77+light*.84+9*surge;
@@ -102,12 +135,21 @@
           const swirl = Math.sin(time*9+g.phase);
           const x = (g.x - time*g.speed + .028*swirl + 12)%1;
           const y = (g.y - time*g.speed*.78 - .043*swirl + 12)%1;
+          const k = Math.floor(y*fh)*fw+Math.floor(x*fw);
           const depth = front-1+.5*(x+y);
           const edge = Math.min(depth,1.6-depth);
           if (edge < -.21) continue;
           ctx.globalAlpha = density*clamp((edge+.21)*7)*(.28+.2*swirl);
           ctx.fillStyle = g.phase < 3 ? '#ffe7ad' : '#55260c';
-          ctx.fillRect(x*w,y*h,g.size*1.6,g.size);
+          const px = x*w-dx[k]*.85, py = y*h-dy[k]*.85;
+          ctx.fillRect(px,py,g.size*1.6,g.size);
+          if (g.size>1.2) {
+            // Short, broken trails pick out the fastest grains.
+            for (let j=1; j<=5; j++) {
+              ctx.globalAlpha *= .72;
+              ctx.fillRect(px+j*g.speed*2,py+j*(g.speed+swirl*.6),g.size,g.size*.7);
+            }
+          }
         }
         ctx.restore();
       }
