@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stephen Lajuwomi · Observatory</title>
+<style>
+@font-face {font-family:Syncopate;src:url(syncopate.woff2)}
+body {margin:0}
+main {
+  container-type:inline-size;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:center / cover url(observatory.webp);
+  font:17px/1.53 Inter, Arial, sans-serif;
+  letter-spacing:-.015em;
+  color:#21160f;
+}
+section {padding:8.33cqw 7.33cqw 4.42cqw; min-height:66.667cqw; box-sizing:border-box; display:flex; flex-direction:column}
+h1 {font:400 4.5cqw/1.26 Syncopate,sans-serif; letter-spacing:.15em; margin:.33cqw 0 0; color:#261b14}
+p {margin:2.08cqw 0 0; font-size:clamp(14px,1.5cqw,21px)}
+h2 {margin:2.75cqw 0 1.83cqw; font:600 clamp(17px,1.75cqw,25px)/1.33 Inter,Arial,sans-serif}
+ul,footer {font-size:clamp(14px,1.417cqw,20px)}
+ul {margin:0 0 12cqw; padding-left:1.18em; list-style:disc}
+li + li {margin-top:1em}
+li span {display:grid; grid-template-columns:12.35em auto; justify-items:start}
+a {display:inline-block; position:relative; color:inherit; font-weight:600; text-decoration:none}
+footer {display:flex; flex-wrap:wrap; gap:1em 2.67cqw; margin-top:auto; color:black}
+footer a {font-weight:500}
+main::before {content:""; position:absolute; inset:auto 0 0; height:14.33cqw; z-index:-1; background:linear-gradient(#f4c89b00,#f4c89ba6 67%,#f4c89bbc)}
+canvas {position:absolute; pointer-events:none; z-index:-1}
+a:focus-visible {outline:1px solid; outline-offset:4px}
+@media(prefers-reduced-motion:reduce) {a:hover {text-decoration:underline; text-underline-offset:4px}}
+@container (max-width:850px) {
+  ul {font-size:1.88cqw}
+  footer {font-size:2cqw}
+}
+@media (max-width:640px) { main {background-position:78% center} }
+@container (max-width:620px) {
+  section {padding:9cqw 6cqw; min-height:158cqw; background:linear-gradient(#ebbf99a6,transparent 35%,transparent 52%,#ebbc91e6 68%,#ebbc91 100%)}
+  h1 {font-size:7.4cqw}
+  p {max-width:18em; margin-top:4cqw}
+  h2 {margin:54cqw 0 4cqw}
+  ul {font-size:15px; margin-bottom:10cqw}
+  li span {display:block}
+  li a {display:block; width:fit-content}
+  footer {font-size:clamp(12px,3.65cqw,16px); justify-content:space-between; gap:8px}
+}
+</style>
+<main>
+<section>
+<h1>STEPHEN<br>LAJUWOMI</h1>
+<p>Software developer at Directors Investment Group</p>
+<h2>Projects</h2>
+<ul>
+  <li><span><a href="https://github.com/HSU-Senior-Project-2025/Cowboy_Cards">Cowboy Cards</a>Flashcards for language teachers</span></li>
+  <li><span><a href="https://github.com/slajuwomi/Books4Sale">Books4Sale</a>A marketplace for used books</span></li>
+  <li><span><a href="https://github.com/slajuwomi/drake-lyrics-generator">Drake Lyrics Generator</a>A GPT-2 model that writes lyrics</span></li>
+</ul>
+<footer>
+  <a href="https://github.com/slajuwomi">GitHub</a>
+  <a href="https://www.linkedin.com/in/stephenlajuwomi/">LinkedIn</a>
+  <a href="mailto:stephenlajuwomi@gmail.com">Email</a>
+  <a href="https://x.com/stephenlearns">Twitter</a>
+  <a href="https://slajuwomi.dev/writing">Blog</a>
+</footer>
+</section>
+</main>
+<script>
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+for (const link of document.querySelectorAll('a')) {
+  let active = false, running = false;
+  function start() {
+    if (reduced.matches) return;
+    active = true;
+    if (running) return;
+    running = true;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const w = link.offsetWidth, h = link.offsetHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = (w+80)*scale;
+    canvas.height = (h+64)*scale;
+    canvas.style.cssText = 'left:-40px;top:-32px;width:'+(w+80)+'px;height:'+(h+64)+'px';
+    ctx.scale(scale,scale);
+    ctx.translate(w/2+40,h/2+32);
+    link.append(canvas);
+
+    // Two uneven ribbons of grains follow the wind around the baseline and cap height.
+    const grains = Array.from({length:Math.round(140+w*1.5)}, () => ({
+      phase:Math.random()*6.28, speed:2.8+Math.random()*1.6,
+      spread:(Math.random()-.5)**3*65, size:.55+Math.random()**2*1.35,
+      color:['#6a3212','#fff1c4','#9a531c','#ffd48a','#512409'][Math.floor(Math.random()*5)]
+    }));
+    let last = performance.now(), strength = 0;
+    function draw(now) {
+      const dt = Math.min(.05,(now-last)/1000);
+      last = now;
+      strength = Math.max(0,Math.min(1,strength+dt*(active ? 4 : -2.6)));
+      ctx.clearRect(-w/2-40,-h/2-32,w+80,h+64);
+      if (reduced.matches || (!active && !strength)) {
+        canvas.remove();
+        running = false;
+        return;
+      }
+      const t = now/1000;
+      for (const g of grains) {
+        g.phase += dt*g.speed;
+        const a = g.phase, c = Math.cos(a), s = Math.sin(a);
+        const curl = Math.sin(3*a-4*t);
+        const drift = (1-strength)*(active ? -22 : 27);
+        const x = (w/2+6+g.spread)*c + drift + 2*curl;
+        const y = (h*.55+g.spread+2*curl)*s + 2*Math.sin(2*a+t) - Math.abs(drift)*.28;
+        ctx.fillStyle = g.color;
+        ctx.globalAlpha = strength*(.52+.36*Math.cos(2*a-3*t));
+        ctx.fillRect(x,y,g.size,g.size);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+  link.addEventListener('pointerenter',start);
+  link.addEventListener('focus',start);
+  link.addEventListener('pointerleave',()=>active=link.matches(':focus-visible'));
+  link.addEventListener('blur',()=>active=link.matches(':hover'));
+}
+</script>
+</html>
