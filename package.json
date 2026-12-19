@@ -22,6 +22,7 @@
     "three": "^0.179.1"
   },
   "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.85.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
